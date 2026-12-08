@@ -51,6 +51,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; }
 .topbar-inner { display: flex; justify-content: center; gap: 16px; height: 36px; align-items: center; }
 .topbar a { font-weight: 500; text-underline-offset: 3px; }
 .tb-short { display: none; }
+.lead-short { display: none; }
 .topbar-inner { gap: 20px; }
 .contact-line { margin: 24px 0 0; font-size: 15px; color: var(--ink-3); }
 .contact-line a { color: var(--forest-700); font-weight: 500; text-underline-offset: 3px; }
@@ -427,11 +428,13 @@ input:focus, textarea:focus { outline: none; background: #FFFFFF; border-color: 
   .wrap { padding: 0 20px; }
   .tb-long, .topbar a { display: none; }
   .tb-short { display: inline; }
-  .hero-full { min-height: calc(100svh - 108px); align-items: flex-end; }
+  .hero-full { min-height: min(calc(100svh - 108px), 640px); align-items: flex-start; }
+  .lead-long { display: none; }
+  .lead-short { display: inline; }
   .hero-full .hero-bg { object-position: 10% 50%; }
-  .hero-shade { background: linear-gradient(0deg, rgba(14, 28, 21, 0.95) 0%, rgba(14, 28, 21, 0.8) 45%, rgba(14, 28, 21, 0.25) 80%); }
-  .hero-content { padding-top: 160px; padding-bottom: 40px; }
-  .hero-full h1 { font-size: 40px; }
+  .hero-shade { background: linear-gradient(180deg, rgba(14, 28, 21, 0.92) 0%, rgba(14, 28, 21, 0.82) 55%, rgba(14, 28, 21, 0.35) 100%); }
+  .hero-content { padding-top: 40px; padding-bottom: 48px; }
+  .hero-full h1 { font-size: 36px; line-height: 1.08; }
   .hero-full h1 span { white-space: normal; }
   .lead { font-size: 17px; }
   .hero-actions .btn { flex: 1 1 100%; }
