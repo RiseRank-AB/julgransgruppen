@@ -51,6 +51,18 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; }
 .topbar-inner { display: flex; justify-content: center; gap: 16px; height: 36px; align-items: center; }
 .topbar a { font-weight: 500; text-underline-offset: 3px; }
 .tb-short { display: none; }
+.topbar-inner { gap: 20px; }
+.contact-line { margin: 24px 0 0; font-size: 15px; color: var(--ink-3); }
+.contact-line a { color: var(--forest-700); font-weight: 500; text-underline-offset: 3px; }
+/* Kontakt */
+.contact-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+.contact-card { display: flex; flex-direction: column; gap: 12px; padding: 32px; border-radius: 20px; background: #FFFFFF; border: 1px solid var(--line-light); text-decoration: none; color: var(--ink); transition: border-color var(--fast) var(--ease), box-shadow 200ms var(--ease); }
+.contact-card:hover { border-color: #CFC5AF; box-shadow: 0 16px 32px -20px rgba(26, 31, 26, 0.25); }
+.contact-card .tl-ico { background: var(--red-bright); color: #FBEFEA; border-radius: 50%; }
+.contact-card span.label { font-size: 14px; color: var(--ink-3); }
+.contact-card strong { font: 400 30px/1.15 var(--serif); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.contact-card small { font-size: 15px; color: var(--ink-3); }
+.contact-company { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line-light); color: var(--ink-3); font-size: 15px; }
 
 .nav {
   position: sticky; top: 36px; z-index: 20;
@@ -365,7 +377,7 @@ input:focus, textarea:focus { outline: none; background: #FFFFFF; border-color: 
 
 /* ---------- Sidfot ---------- */
 .footer { background: var(--forest-950); padding: 72px 0 32px; border-top: 1px solid var(--line-dark); }
-.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 48px; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1.2fr; gap: 48px; }
 .footer-brand p { margin: 16px 0 0; max-width: 28em; color: var(--text-3); font-size: 15px; }
 .footer-col { display: flex; flex-direction: column; gap: 10px; }
 .footer-col h2 { font: 500 14px/1 var(--sans); color: var(--text); margin-bottom: 8px; }
@@ -446,5 +458,7 @@ input:focus, textarea:focus { outline: none; background: #FFFFFF; border-color: 
   .seg { grid-template-columns: 1fr; }
   .seg.seg-keep { grid-template-columns: 1fr 1fr; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
+  .contact-grid { grid-template-columns: 1fr; }
+  .contact-card strong { font-size: 24px; }
   .footer-brand { grid-column: 1 / -1; }
 }
