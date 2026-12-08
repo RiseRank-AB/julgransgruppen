@@ -538,19 +538,25 @@ input:focus, textarea:focus { outline: none; background: #FFFFFF; border-color: 
   .seg { grid-template-columns: 1fr; }
   .seg.seg-keep { grid-template-columns: 1fr 1fr; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
-  .cmp { padding: 16px 12px 4px; border-radius: 16px; }
-  .cmp-heads, .cmp-row { grid-template-columns: 1fr 1fr; gap: 0 12px; }
-  .cmp-corner { display: none; }
-  .cmp-head { gap: 8px; padding-bottom: 20px; }
-  .cmp-head h3 { font-size: 24px; }
-  .cmp-price { font-size: 22px; }
-  .cmp-btn { min-width: 0; width: 100%; padding: 0 12px; }
-  .cmp-row { grid-template-areas: "label label" "a b"; min-height: 0; padding: 10px 0; row-gap: 4px; }
-  .cmp-label { grid-area: label; text-align: center; padding: 0; font-size: 13px; color: var(--ink-3); }
+  .cmp { padding: 16px 14px 6px; border-radius: 16px; }
+  .cmp-heads, .cmp-row { grid-template-columns: minmax(0, 1fr) 84px 84px; gap: 0 10px; }
+  .cmp-corner { padding: 0 0 16px; justify-content: flex-end; gap: 0; }
+  .cmp-corner-text, .cmp-help { display: none; }
+  .cmp-kicker { margin-bottom: 6px; font-size: 12px; }
+  .cmp-corner-title { font-size: 21px; }
+  .cmp-head { gap: 6px; padding-bottom: 16px; }
+  .cmp-img { aspect-ratio: 1; margin-bottom: 4px; border-radius: 12px; }
+  .cmp-img::after { inset: 6px; border-radius: 6px; }
+  .cmp-head h3 { font-size: 18px; }
+  .cmp-btn { min-width: 0; width: 100%; height: 34px; padding: 0 8px; font-size: 13px; }
+  .cmp-btn-name { display: none; }
+  .cmp-row { min-height: 48px; }
+  .cmp-row-price { min-height: 52px; }
+  .cmp-label { font-size: 14px; padding: 12px 0; line-height: 1.35; }
+  .cmp-label small { display: block; margin: 2px 0 0; font-size: 12px; }
+  .cmp-price { font-size: 17px; white-space: nowrap; }
   .cmp-check { width: 20px; height: 20px; }
-  .cmp-val { font-size: 14px; }
-  .cmp-row .cmp-cell:nth-of-type(2) { grid-area: a; }
-  .cmp-row .cmp-cell:nth-of-type(3) { grid-area: b; }
+  .cmp-val { font-size: 13px; text-align: center; line-height: 1.3; }
   .sizes-duo .size-cards { grid-template-columns: 1fr; }
   .contact-grid { grid-template-columns: 1fr; }
   .contact-card strong { font-size: 24px; }
