@@ -388,13 +388,19 @@ input:focus, textarea:focus { outline: none; background: #FFFFFF; border-color: 
 .ico-lg { width: 22px; height: 22px; box-sizing: content-box; padding: 12px; border-radius: 50%; background: var(--forest-700); color: var(--text); stroke-width: 2; }
 
 /* ---------- Cookieruta ---------- */
-.cookie {
-  position: fixed; left: 24px; bottom: 24px; z-index: 50; width: min(420px, calc(100vw - 32px));
-  padding: 24px; border-radius: 18px; background: var(--cream-bg); color: var(--ink);
-  border: 1px solid var(--line-light); box-shadow: 0 24px 48px -20px rgba(14, 28, 21, 0.45);
-  opacity: 0; transform: translateY(8px); transition: opacity 200ms var(--ease), transform 200ms var(--ease);
+.cookie-backdrop {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; justify-content: center; padding: 24px 16px;
+  pointer-events: none; opacity: 0; transition: opacity 200ms var(--ease);
 }
-.cookie.is-open { opacity: 1; transform: none; }
+.cookie-backdrop.is-open { opacity: 1; }
+.cookie {
+  pointer-events: auto; width: min(560px, 100%); max-height: calc(100svh - 32px); overflow-y: auto;
+  padding: 28px; border-radius: 18px; background: var(--cream-bg); color: var(--ink);
+  border: 1px solid var(--line-light); box-shadow: 0 32px 64px -24px rgba(0, 0, 0, 0.5);
+  transform: translateY(8px) scale(0.98); transition: transform 220ms var(--ease);
+}
+.cookie-backdrop.is-open .cookie { transform: none; }
+.cookie:focus { outline: none; }
 .cookie h2 { font-size: 22px; margin-bottom: 8px; }
 .cookie p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
 .cookie-prefs { display: grid; gap: 4px; margin-top: 16px; }
@@ -410,10 +416,8 @@ input:focus, textarea:focus { outline: none; background: #FFFFFF; border-color: 
 .cookie-link { flex-basis: 100%; background: none; border: 0; padding: 6px 0 0; font: 500 13px/1 var(--sans); color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
 .cookie-link:hover { color: var(--ink); }
 .footer-bottom a { color: inherit; text-underline-offset: 3px; }
-@media (max-width: 640px) {
-  .cookie { left: 12px; right: 12px; bottom: 12px; width: auto; padding: 20px; }
-}
-@media (prefers-reduced-motion: reduce) { .cookie { transition: none; transform: none; } }
+@media (max-width: 640px) { .cookie-backdrop { padding: 12px; } .cookie { padding: 22px; } }
+@media (prefers-reduced-motion: reduce) { .cookie, .cookie-backdrop { transition: none; transform: none; } }
 
 /* ---------- Sidfot ---------- */
 .footer { background: var(--forest-950); padding: 72px 0 32px; border-top: 1px solid var(--line-dark); }

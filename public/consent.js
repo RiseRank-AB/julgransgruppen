@@ -33,6 +33,7 @@
     ckA.checked = !!c?.analytics; ckM.checked = !!c?.marketing;
     box.hidden = false;
     requestAnimationFrame(() => box.classList.add('is-open'));
+    setTimeout(() => box.querySelector('.cookie').focus({ preventScroll: true }), 50);
   };
   const close = () => {
     box.classList.remove('is-open');
