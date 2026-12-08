@@ -127,6 +127,7 @@
     const v = (n) => form[n].value.trim();
     check(form.antal, Number(v('antal')) >= 1, 'Ange minst en gran');
     check(form.namn, v('namn').length > 1, 'Fyll i ditt namn');
+    check(form.foretag, v('foretag').length > 1, 'Fyll i företagets namn');
     check(form.epost, /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('epost')), 'Kontrollera e-postadressen');
     check(form.telefon, v('telefon').replace(/\D/g, '').length >= 7, 'Fyll i ett telefonnummer');
     check(form.adress, v('adress').length > 2, 'Fyll i leveransadressen');
