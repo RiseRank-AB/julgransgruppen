@@ -36,6 +36,14 @@
   form.addEventListener('change', updateTotal);
   form.addEventListener('input', updateTotal);
 
+  // Länkar med data-size (startsidan) förväljer storlek
+  document.querySelectorAll('[data-size]').forEach((el) => el.addEventListener('click', () => {
+    const v = el.dataset.size === 'stor' ? 'Stor' : 'Normal';
+    form.querySelector(`input[name="storlek"][value="${v}"]`).checked = true;
+    if (summaryImg) summaryImg.src = imgFor[v];
+    updateTotal();
+  }));
+
   // Antal: plus/minus
   const antal = form.antal;
   form.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => {

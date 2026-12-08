@@ -24,9 +24,10 @@ export async function build() {
     const m = src.match(/^<!--@meta\s*(\{[\s\S]*?\})\s*-->/);
     const meta = JSON.parse(m[1]);
     const body = src.slice(m[0].length).replace(/<!--@(\w+)-->/g, (_, k) => partials[k] ?? '');
+    const bodyOut = f === 'forfragan.html' ? body.replace('<h2 class="form-title">Förfråga julgran</h2>', '<h1 class="form-title">Förfråga julgran</h1>') : body;
     const slug = f === 'index.html' ? '' : f.replace('.html', '') + '/';
     let html = layout
-      .replace('{{body}}', body)
+      .replace('{{body}}', bodyOut)
       .replace(/<!--@(\w+)-->/g, (_, k) => partials[k] ?? '')
       .replaceAll('{{ogtitle}}', meta.ogtitle || meta.title)
       .replaceAll('{{title}}', meta.title)

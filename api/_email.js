@@ -127,7 +127,7 @@ export function internalEmail(f) {
   ];
   if (f.meddelande) rows.push(['Övrigt', esc(f.meddelande).replace(/\n/g, '<br>')]);
   return render({
-    preheader: `${f.foretag || f.namn}: ${f.storlek.split(' ')[0]} × ${f.antal}, ${datumText(f.datum)}`,
+    preheader: `${f.foretag || f.namn}: ${f.antal} st ${f.storlek.split(' ')[0]}, ${datumText(f.datum)}`,
     blocks: [
       heading({ eyebrow: 'Ny förfrågan', title: esc(f.foretag || f.namn), intro: `${esc(f.namn)} vill ha ${f.antal} ${f.antal > 1 ? 'granar' : 'gran'} i storlek ${esc(f.storlek.split(' ')[0])}. Svara på mejlet för att nå kunden direkt.` }),
       details(rows, 'Förfrågan'),

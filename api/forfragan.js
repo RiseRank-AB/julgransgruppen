@@ -71,7 +71,7 @@ export async function handle(body) {
   const res = await send({
     to,
     reply_to: f.epost,
-    subject: `Ny förfrågan: ${f.foretag || f.namn} – ${f.storlek.split(' ')[0]} × ${f.antal}`,
+    subject: `Ny förfrågan: ${f.foretag || f.namn} – ${f.antal} st ${f.storlek.split(' ')[0]}`,
     text,
     html: internalEmail(f),
   });
