@@ -2,8 +2,29 @@
 <html lang="sv">
 <head>
   <meta charset="utf-8">
+  <!-- Consent Mode v2: standardläge nekat FÖRE GTM. Nyckeln jg_consent delas med public/consent.js -->
+  <script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied',
+    functionality_storage: 'granted', security_storage: 'granted', wait_for_update: 500
+  });
+  gtag('set', 'ads_data_redaction', true);
+  gtag('set', 'url_passthrough', true);
+  try {
+    var c = JSON.parse(localStorage.getItem('jg_consent') || 'null');
+    if (c && Date.now() - c.ts < 365 * 864e5) {
+      gtag('consent', 'update', {
+        analytics_storage: c.analytics ? 'granted' : 'denied',
+        ad_storage: c.marketing ? 'granted' : 'denied',
+        ad_user_data: c.marketing ? 'granted' : 'denied',
+        ad_personalization: c.marketing ? 'granted' : 'denied'
+      });
+    }
+  } catch (e) {}
+  </script>
   <!-- Google Tag Manager -->
-  <script>window.dataLayer = window.dataLayer || [];</script>
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
   j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
@@ -45,6 +66,8 @@
 {{body}}
   </main>
   <!--@footer-->
+  <!--@cookies-->
+  <script src="/consent.js" defer></script>
   <script src="/app.js" defer></script>
 </body>
 </html>

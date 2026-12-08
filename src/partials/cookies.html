@@ -1,0 +1,15 @@
+<div class="cookie" id="cookie" role="dialog" aria-labelledby="cookieTitle" aria-describedby="cookieText" hidden>
+  <h2 id="cookieTitle">Cookies</h2>
+  <p id="cookieText">Vi använder cookies för att mäta hur sajten används och för att följa upp våra annonser. Nödvändiga cookies behövs för att sajten ska fungera.</p>
+  <div class="cookie-prefs" id="cookiePrefs" hidden>
+    <label class="cookie-row"><span><strong>Nödvändiga</strong><small>Krävs för att sajten ska fungera</small></span><input type="checkbox" checked disabled></label>
+    <label class="cookie-row"><span><strong>Statistik</strong><small>Google Analytics, anonym besöksstatistik</small></span><input type="checkbox" id="ckAnalytics"></label>
+    <label class="cookie-row"><span><strong>Marknadsföring</strong><small>Google Ads, mätning av annonser</small></span><input type="checkbox" id="ckMarketing"></label>
+  </div>
+  <div class="cookie-actions">
+    <button type="button" class="btn btn-dark btn-sm" data-consent="all">Acceptera alla</button>
+    <button type="button" class="btn btn-outline btn-sm" data-consent="none">Endast nödvändiga</button>
+    <button type="button" class="cookie-link" id="cookieCustomize" aria-expanded="false" aria-controls="cookiePrefs">Anpassa</button>
+    <button type="button" class="btn btn-outline btn-sm" data-consent="save" id="cookieSave" hidden>Spara val</button>
+  </div>
+</div>

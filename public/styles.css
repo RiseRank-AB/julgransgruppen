@@ -387,6 +387,34 @@ input:focus, textarea:focus { outline: none; background: #FFFFFF; border-color: 
 .form-done p { margin: 0; color: var(--ink-3); }
 .ico-lg { width: 22px; height: 22px; box-sizing: content-box; padding: 12px; border-radius: 50%; background: var(--forest-700); color: var(--text); stroke-width: 2; }
 
+/* ---------- Cookieruta ---------- */
+.cookie {
+  position: fixed; left: 24px; bottom: 24px; z-index: 50; width: min(420px, calc(100vw - 32px));
+  padding: 24px; border-radius: 18px; background: var(--cream-bg); color: var(--ink);
+  border: 1px solid var(--line-light); box-shadow: 0 24px 48px -20px rgba(14, 28, 21, 0.45);
+  opacity: 0; transform: translateY(8px); transition: opacity 200ms var(--ease), transform 200ms var(--ease);
+}
+.cookie.is-open { opacity: 1; transform: none; }
+.cookie h2 { font-size: 22px; margin-bottom: 8px; }
+.cookie p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.cookie-prefs { display: grid; gap: 4px; margin-top: 16px; }
+.cookie-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line-light); cursor: pointer; }
+.cookie-row span { display: grid; gap: 2px; }
+.cookie-row strong { font-size: 14px; font-weight: 500; }
+.cookie-row small { font-size: 12px; color: var(--ink-3); }
+.cookie-row input { width: 20px; height: 20px; min-height: 0; padding: 0; accent-color: var(--forest-700); flex: none; }
+.cookie-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
+.cookie-actions .btn { flex: 1 1 auto; }
+.btn-outline { border-color: var(--line-light); background: #FFFFFF; color: var(--ink); }
+.btn-outline:hover { border-color: #CFC5AF; }
+.cookie-link { flex-basis: 100%; background: none; border: 0; padding: 6px 0 0; font: 500 13px/1 var(--sans); color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
+.cookie-link:hover { color: var(--ink); }
+.footer-bottom a { color: inherit; text-underline-offset: 3px; }
+@media (max-width: 640px) {
+  .cookie { left: 12px; right: 12px; bottom: 12px; width: auto; padding: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .cookie { transition: none; transform: none; } }
+
 /* ---------- Sidfot ---------- */
 .footer { background: var(--forest-950); padding: 72px 0 32px; border-top: 1px solid var(--line-dark); }
 .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1.2fr; gap: 48px; }
