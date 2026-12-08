@@ -83,6 +83,9 @@
     document.getElementById('cal').closest('.field').classList.remove('invalid');
     document.getElementById('cal').closest('.field').querySelector('.field-error')?.remove();
     renderCal();
+    // Vidare till tidsvalet
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('tidField').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
   });
   calPrev.addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); renderCal(); });
   calNext.addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); renderCal(); });

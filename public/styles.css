@@ -326,7 +326,7 @@ input:focus, textarea:focus { outline: none; background: #FFFFFF; border-color: 
 .seg-opt input:checked + span { background: #FFFFFF; border-color: var(--forest-700); box-shadow: inset 0 0 0 1px var(--forest-700); }
 .seg-opt input:focus-visible + span { box-shadow: inset 0 0 0 1px var(--forest-700), 0 0 0 3px rgba(38, 64, 47, 0.18); }
 /* Kalender */
-.cal { border: 1px solid var(--line-light); border-radius: 14px; padding: 16px; background: var(--cream-bg); max-width: 420px; }
+.cal { border: 1px solid var(--line-light); border-radius: 14px; padding: 20px; background: var(--cream-bg); }
 .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .cal-month { font: 500 18px/1 var(--serif); text-transform: capitalize; }
 .cal-nav { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line-light); background: #FFFFFF; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color var(--fast) var(--ease), border-color var(--fast) var(--ease); }
@@ -433,6 +433,7 @@ input:focus, textarea:focus { outline: none; background: #FFFFFF; border-color: 
   .row { grid-template-columns: 1fr; }
   .row-zip { grid-template-columns: 120px 1fr; }
   .seg { grid-template-columns: 1fr; }
+  .seg.seg-keep { grid-template-columns: 1fr 1fr; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .footer-brand { grid-column: 1 / -1; }
 }
