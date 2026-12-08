@@ -13,7 +13,7 @@
   const status = document.getElementById('status');
   const submit = document.getElementById('submit');
   const summaryImg = document.getElementById('summaryImg');
-  const imgFor = { Normal: '/img/pyntad-gran.jpg', Stor: '/img/gran-narbild.jpg' };
+  const imgFor = { Normal: '/img/pyntad-gran-1024.webp', Stor: '/img/gran-narbild-1024.webp' };
 
   // Förvald storlek från ?storlek=normal|stor
   const pre = new URLSearchParams(location.search).get('storlek');
