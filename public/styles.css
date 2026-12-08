@@ -540,8 +540,9 @@ input:focus, textarea:focus { outline: none; background: #FFFFFF; border-color: 
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .cmp { padding: 16px 14px 6px; border-radius: 16px; }
   .cmp-heads, .cmp-row { grid-template-columns: minmax(0, 1fr) 84px 84px; gap: 0 10px; }
-  .cmp-corner { padding: 0 0 16px; justify-content: flex-end; gap: 0; }
-  .cmp-corner-text, .cmp-help { display: none; }
+  .cmp-corner { padding: 2px 0 16px; justify-content: flex-start; gap: 0; }
+  .cmp-help { display: none; }
+  .cmp-corner-text { margin-top: 8px; font-size: 13px; line-height: 1.45; max-width: none; }
   .cmp-kicker { margin-bottom: 6px; font-size: 12px; }
   .cmp-corner-title { font-size: 21px; }
   .cmp-head { gap: 6px; padding-bottom: 16px; }
