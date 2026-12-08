@@ -8,4 +8,4 @@ Sajten för Julgransgruppen (drivs av RiseRank AB): svensk kungsgran levererad, 
 - `npm run dev` – lokalt på http://localhost:3030, `npm run build` – bygger till `dist/`
 
 ## Aktivera mejl när domänen är inkopplad
-Sätt i Vercel: `RESEND_API_KEY`, `FORFRAGAN_TILL` (mottagare, kommaseparerat), `FORFRAGAN_FRAN` (t.ex. `Julgransgruppen <forfragan@julgransgruppen.se>`). Verifiera domänen i Resend. Utan nyckel loggas förfrågan bara.
+Sätt i Vercel: `RESEND_API_KEY`, ev. `FORFRAGAN_TILL` (mottagare, kommaseparerat; standard info@julgransgruppen.se), `FORFRAGAN_FRAN` (t.ex. `Julgransgruppen <forfragan@julgransgruppen.se>`). Verifiera domänen i Resend. Utan nyckel loggas förfrågan bara.

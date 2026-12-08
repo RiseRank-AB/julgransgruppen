@@ -2,7 +2,7 @@
 //
 // Aktiveras när domänen är inkopplad. Sätt i Vercel:
 //   RESEND_API_KEY   – nyckel från Resend (domänen julgransgruppen verifierad där)
-//   FORFRAGAN_TILL   – vilka som ska få mejlet, kommaseparerat
+//   FORFRAGAN_TILL   – vilka som ska få mejlet, kommaseparerat (standard: info@julgransgruppen.se)
 //   FORFRAGAN_FRAN   – avsändare, t.ex. "Julgransgruppen <forfragan@julgransgruppen.se>"
 // Utan RESEND_API_KEY loggas förfrågan bara (lokalt läge).
 
@@ -57,7 +57,7 @@ export async function handle(body) {
     .join('')}</table></div>`;
 
   const key = process.env.RESEND_API_KEY;
-  const to = (process.env.FORFRAGAN_TILL || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const to = (process.env.FORFRAGAN_TILL || 'info@julgransgruppen.se').split(',').map((s) => s.trim()).filter(Boolean);
   if (!key || !to.length) {
     console.log('[forfragan] mejl ej konfigurerat, förfrågan:\n' + text);
     return { status: 200, json: { ok: true, mail: 'skipped' } };
