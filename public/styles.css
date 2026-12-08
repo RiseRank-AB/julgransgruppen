@@ -155,7 +155,6 @@ h2 { font-size: clamp(32px, 3.4vw, 46px); line-height: 1.1; letter-spacing: -0.0
 .promise-ico { position: relative; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--red-bright); color: #FBEFEA; box-shadow: 0 0 0 4px var(--forest-800), 0 0 0 5px rgba(178, 58, 46, 0.5); }
 .promise-ico .ico { width: 20px; height: 20px; }
 .promise-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; min-height: 48px; }
-.promise-when { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 12px; font-size: 13px; font-weight: 500; color: var(--red-soft); background: rgba(178, 58, 46, 0.16); font-variant-numeric: tabular-nums; }
 .promise-list h3 { font-size: 22px; line-height: 1.2; margin: 0; }
 .promise-list p { margin: 4px 0 0; color: var(--text-2); font-size: 15px; max-width: 32em; }
 .promise-photo { margin: 0; aspect-ratio: 4 / 5; box-shadow: 0 32px 64px -32px rgba(0, 0, 0, 0.6); }
