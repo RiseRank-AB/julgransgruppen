@@ -43,10 +43,13 @@
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const first = new Date(today); first.setDate(first.getDate() + 1);
   while (first.getDay() === 0 || first.getDay() === 6) first.setDate(first.getDate() + 1);
+  // Sista leveransdag: 22 december (från 23 december är allt spärrat)
+  let last = new Date(today.getFullYear(), 11, 22);
+  if (first > last) last = new Date(today.getFullYear() + 1, 11, 22);
   const firstMonth = new Date(first.getFullYear(), first.getMonth(), 1);
-  const lastMonth = new Date(firstMonth.getFullYear(), firstMonth.getMonth() + 5, 1);
+  const lastMonth = new Date(last.getFullYear(), last.getMonth(), 1);
   let view = new Date(firstMonth);
-  const selectable = (d) => d >= first && d.getDay() !== 0 && d.getDay() !== 6;
+  const selectable = (d) => d >= first && d <= last && d.getDay() !== 0 && d.getDay() !== 6;
   const longDate = (d) => d.toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' });
 
   const renderCal = () => {
@@ -54,15 +57,11 @@
     calPrev.disabled = view <= firstMonth;
     calNext.disabled = view >= lastMonth;
     calGrid.innerHTML = '';
-    // Bara måndag–fredag visas
-    const days = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
-    let firstWeekday = 1;
-    while ([0, 6].includes(new Date(view.getFullYear(), view.getMonth(), firstWeekday).getDay())) firstWeekday++;
-    const lead = new Date(view.getFullYear(), view.getMonth(), firstWeekday).getDay() - 1;
+    const lead = (view.getDay() + 6) % 7; // måndag först
     for (let i = 0; i < lead; i++) calGrid.appendChild(document.createElement('span'));
+    const days = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
     for (let n = 1; n <= days; n++) {
       const d = new Date(view.getFullYear(), view.getMonth(), n);
-      if (d.getDay() === 0 || d.getDay() === 6) continue;
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'cal-day';

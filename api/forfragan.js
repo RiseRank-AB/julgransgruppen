@@ -33,7 +33,10 @@ export async function handle(body) {
   const idag = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Stockholm' });
   const dag = /^\d{4}-\d{2}-\d{2}$/.test(datum) ? new Date(datum + 'T12:00:00Z').getUTCDay() : -1;
   const tidOk = ['Förmiddag 08–12', 'Eftermiddag 13–17'].includes(String(body?.tid ?? ''));
-  if (dag < 1 || dag > 5 || datum <= idag || !tidOk) {
+  // Sista leveransdag 22 december
+  const ar = Number(idag.slice(0, 4));
+  const sista = idag > `${ar}-12-22` ? `${ar + 1}-12-22` : `${ar}-12-22`;
+  if (dag < 1 || dag > 5 || datum <= idag || datum > sista || !tidOk) {
     return { status: 400, json: { ok: false, error: 'Ogiltig leveransdag eller tid' } };
   }
   if (!f.namn || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.epost) || !f.telefon || !f.adress) {
