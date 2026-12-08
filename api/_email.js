@@ -146,7 +146,7 @@ export function customerEmail(f) {
       heading({
         eyebrow: 'Tack för er förfrågan',
         title: `Hej ${fornamn}, vi har tagit emot er förfrågan`,
-        intro: 'Vi går igenom den och bekräftar leveransdag och tid så snart vi kan. Förfrågan är inte bindande.',
+        intro: 'Vi kontaktar er inom kort och går igenom detaljerna. Förfrågan är inte bindande.',
       }),
       details([
         ['Gran', `Äkta svensk kungsgran, ${esc(f.storlek)}`],
@@ -156,7 +156,7 @@ export function customerEmail(f) {
       ], 'Er förfrågan'),
       total('Totalt', kr(f.pris), 'exkl. moms · leverans, pyntning och återvinning ingår'),
       steps([
-        { title: 'Vi bekräftar', body: 'Ni får en bekräftelse på leveransdag och tid.' },
+        { title: 'Vi kontaktar er', body: 'Vi hör av oss och går igenom detaljerna med er, och bekräftar leveransdag och tid.' },
         { title: 'Vi levererar och pyntar', body: 'Vi bär in granen, sätter upp den och pyntar. Pyntet är ert att behålla.' },
         { title: 'Vi hämtar efter jul', body: 'Efter helgerna tar vi ner pyntet och tar med granen till återvinning.' },
       ], 'Så går det till'),
