@@ -1,0 +1,117 @@
+<!--@meta {"title":"Förfråga julgran | Julgransgruppen","description":"Skicka en förfrågan om svensk kungsgran levererad, uppsatt och pyntad i Stockholms län. Vi återkommer med pris och leveransdag.","bodyclass":"page-form"}-->
+<section class="section form-section">
+  <div class="wrap form-wrap">
+    <div class="form-intro">
+      <p class="eyebrow eyebrow-dark">Förfrågan</p>
+      <h1>Förfråga julgran</h1>
+      <p>Fyll i formuläret så återkommer vi med pris och bekräftar leveransdagen. Förfrågan är inte bindande.</p>
+      <div class="summary framed">
+        <img src="/img/pyntad-gran.jpg" alt="Pyntad julgran" id="summaryImg">
+      </div>
+      <ul class="ticks ticks-dark">
+        <li>Svensk kungsgran</li>
+        <li>Leverans, inbärning, uppsättning och pyntning</li>
+        <li>Nedpyntning och återvinning efter jul</li>
+        <li>Leveranskostnad ingår</li>
+      </ul>
+    </div>
+
+    <div>
+      <form class="form" id="form" novalidate>
+        <fieldset class="field">
+          <legend>Storlek</legend>
+          <div class="seg">
+            <label class="seg-opt">
+              <input type="radio" name="storlek" value="Normal" checked>
+              <span><strong>Normal</strong><small>1,8–2,4 m</small></span>
+            </label>
+            <label class="seg-opt">
+              <input type="radio" name="storlek" value="Stor">
+              <span><strong>Stor</strong><small>2,5–3 m</small></span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="field field-narrow">
+          <label for="antal">Antal granar</label>
+          <div class="stepper">
+            <button type="button" data-step="-1" aria-label="Färre">−</button>
+            <input id="antal" name="antal" type="number" min="1" max="50" value="1" inputmode="numeric" required>
+            <button type="button" data-step="1" aria-label="Fler">+</button>
+          </div>
+        </div>
+
+        <fieldset class="field">
+          <legend>Leverans</legend>
+          <div class="seg">
+            <label class="seg-opt">
+              <input type="radio" name="leveransval" value="snarast" checked>
+              <span><strong>Så snart som möjligt</strong><small>2–5 arbetsdagar</small></span>
+            </label>
+            <label class="seg-opt">
+              <input type="radio" name="leveransval" value="datum">
+              <span><strong>Välj ett datum</strong><small>Senare leverans</small></span>
+            </label>
+          </div>
+          <div class="date-field" id="dateField" hidden>
+            <label for="datum">Önskat leveransdatum</label>
+            <input id="datum" name="datum" type="date">
+            <p class="hint" id="dateHint">Vardagar, tidigast om fem arbetsdagar</p>
+          </div>
+          <p class="hint">Vi levererar vardagar under kontorstid</p>
+        </fieldset>
+
+        <div class="row">
+          <div class="field">
+            <label for="namn">Namn</label>
+            <input id="namn" name="namn" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="foretag">Företag <span class="opt">valfritt</span></label>
+            <input id="foretag" name="foretag" autocomplete="organization">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="epost">E-post</label>
+            <input id="epost" name="epost" type="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="telefon">Telefon</label>
+            <input id="telefon" name="telefon" type="tel" autocomplete="tel" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="adress">Leveransadress</label>
+          <input id="adress" name="adress" autocomplete="street-address" required>
+        </div>
+        <div class="row row-zip">
+          <div class="field">
+            <label for="postnummer">Postnummer</label>
+            <input id="postnummer" name="postnummer" autocomplete="postal-code" inputmode="numeric" required>
+          </div>
+          <div class="field">
+            <label for="ort">Ort</label>
+            <input id="ort" name="ort" autocomplete="address-level2" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="meddelande">Övrigt <span class="opt">valfritt</span></label>
+          <textarea id="meddelande" name="meddelande" rows="3" placeholder="Portkod, våning, takhöjd eller var granen ska stå"></textarea>
+        </div>
+        <input type="text" name="webbplats" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <div class="form-foot">
+          <button class="btn btn-dark btn-lg" type="submit" id="submit">Skicka förfrågan</button>
+          <p class="form-status" id="status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+
+      <div class="form-done" id="done" hidden>
+        <svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        <h2>Tack, vi har tagit emot din förfrågan</h2>
+        <p>Vi återkommer till <span id="doneEmail"></span> med pris och leveransdag.</p>
+      </div>
+    </div>
+  </div>
+</section>
