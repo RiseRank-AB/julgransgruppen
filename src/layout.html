@@ -24,11 +24,17 @@
     }
   } catch (e) {}
   </script>
-  <!-- Google Tag Manager -->
-  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  <!-- Google Tag Manager: laddas först när sidan har ritats (load-händelsen, eller
+       vid första interaktion om den kommer före), så att taggarna inte konkurrerar
+       med hero-bild och typsnitt. dataLayer köar allt som pushas innan dess, och
+       URL:en (gclid) är oförändrad eftersom sidan aldrig lämnas. -->
+  <script>(function(w,d,s,l,i){var done=false;function go(){if(done)return;done=true;
+  w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+  var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
+  j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  ['pointerdown','keydown','scroll','touchstart'].forEach(function(e){w.removeEventListener(e,go,true);});}
+  if(d.readyState==='complete'){go();}else{w.addEventListener('load',function(){setTimeout(go,0);});
+  ['pointerdown','keydown','scroll','touchstart'].forEach(function(e){w.addEventListener(e,go,{capture:true,passive:true,once:true});});}
   })(window,document,'script','dataLayer','GTM-TNLS97P6');</script>
   <!-- End Google Tag Manager -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
