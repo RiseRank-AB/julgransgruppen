@@ -1,12 +1,13 @@
-// Vercel-funktion: tar emot förfrågan från formuläret och mejlar den till oss via Resend.
+// Vercel-funktion: tar emot förfrågan från formuläret och skickar två mejl via Resend:
+// en notis till Julgransgruppen (info@) och en bekräftelse till kunden.
 //
-// Aktiveras när domänen är inkopplad. Sätt i Vercel:
-//   RESEND_API_KEY   – nyckel från Resend (domänen julgransgruppen verifierad där)
-//   FORFRAGAN_TILL   – vilka som ska få mejlet, kommaseparerat (standard: info@julgransgruppen.se)
-//   FORFRAGAN_FRAN   – avsändare, t.ex. "Julgransgruppen <forfragan@julgransgruppen.se>"
+// Sätt i Vercel:
+//   RESEND_API_KEY   – nyckel från Resend (avsändardomänen verifierad där)
+//   FORFRAGAN_TILL   – mottagare av notisen, kommaseparerat (standard: info@julgransgruppen.se)
+//   FORFRAGAN_FRAN   – avsändare, t.ex. "Julgransgruppen <info@julgransgruppen.se>"
 // Utan RESEND_API_KEY loggas förfrågan bara (lokalt läge).
 
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+import { internalEmail, customerEmail } from './_email.js';
 
 function clean(body) {
   const pick = (k, max = 200) => String(body?.[k] ?? '').trim().slice(0, max);
@@ -14,6 +15,8 @@ function clean(body) {
     storlek: pick('storlek') === 'Stor' ? 'Stor (2,5 x 3 m)' : 'Normal (1,8 x 2,4 m)',
     antal: Math.max(1, Math.min(50, parseInt(pick('antal'), 10) || 1)),
     leverans: `${pick('datum', 10) || 'ej vald'}, ${pick('tid', 40) || 'tid ej vald'}`,
+    datum: pick('datum', 10),
+    tid: pick('tid', 40),
     namn: pick('namn'),
     foretag: pick('foretag'),
     epost: pick('epost'),
@@ -43,42 +46,49 @@ export async function handle(body) {
     return { status: 400, json: { ok: false, error: 'Ofullständig förfrågan' } };
   }
 
-  const pris = (f.storlek.startsWith('Stor') ? 8990 : 6490) * f.antal;
-  const rows = [
-    ['Storlek', f.storlek], ['Antal', f.antal], ['Pris', `${pris.toLocaleString('sv-SE')} kr exkl. moms`], ['Leverans', f.leverans],
-    ['Namn', f.namn], ['Företag', f.foretag || '–'], ['E-post', f.epost], ['Telefon', f.telefon],
+  f.pris = (f.storlek.startsWith('Stor') ? 8990 : 6490) * f.antal;
+  const text = [
+    ['Storlek', f.storlek], ['Antal', f.antal], ['Pris', `${f.pris.toLocaleString('sv-SE')} kr exkl. moms`], ['Leverans', f.leverans],
+    ['Företag', f.foretag || '–'], ['Namn', f.namn], ['E-post', f.epost], ['Telefon', f.telefon],
     ['Adress', `${f.adress}, ${f.postnummer} ${f.ort}`], ['Övrigt', f.meddelande || '–'],
-  ];
-  const text = rows.map(([k, v]) => `${k}: ${v}`).join('\n');
-  const html = `<div style="font-family:Inter,Arial,sans-serif;color:#1A1F1A">
-<h2 style="font-family:Georgia,serif;font-weight:400">Ny julgransförfrågan</h2>
-<table cellpadding="6" style="border-collapse:collapse;font-size:15px">${rows
-    .map(([k, v]) => `<tr><td style="color:#6F6A5E;vertical-align:top">${esc(k)}</td><td>${esc(v).replace(/\n/g, '<br>')}</td></tr>`)
-    .join('')}</table></div>`;
+  ].map(([k, v]) => `${k}: ${v}`).join('\n');
 
   const key = process.env.RESEND_API_KEY;
   const to = (process.env.FORFRAGAN_TILL || 'info@julgransgruppen.se').split(',').map((s) => s.trim()).filter(Boolean);
+  const from = process.env.FORFRAGAN_FRAN || 'Julgransgruppen <info@julgransgruppen.se>';
   if (!key || !to.length) {
     console.log('[forfragan] mejl ej konfigurerat, förfrågan:\n' + text);
     return { status: 200, json: { ok: true, mail: 'skipped' } };
   }
 
-  const res = await fetch('https://api.resend.com/emails', {
+  const send = (payload) => fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: process.env.FORFRAGAN_FRAN || 'Julgransgruppen <forfragan@julgransgruppen.se>',
-      to,
-      reply_to: f.epost,
-      subject: `Julgransförfrågan: ${f.storlek.split(' ')[0]} × ${f.antal} – ${f.namn}`,
-      text,
-      html,
-    }),
+    body: JSON.stringify({ from, ...payload }),
+  });
+
+  // 1. Notis till oss – svar går direkt till kunden
+  const res = await send({
+    to,
+    reply_to: f.epost,
+    subject: `Ny förfrågan: ${f.foretag || f.namn} – ${f.storlek.split(' ')[0]} × ${f.antal}`,
+    text,
+    html: internalEmail(f),
   });
   if (!res.ok) {
-    console.error('[forfragan] Resend', res.status, await res.text());
+    console.error('[forfragan] Resend (notis)', res.status, await res.text());
     return { status: 502, json: { ok: false } };
   }
+
+  // 2. Bekräftelse till kunden – ett fel här ska inte stoppa förfrågan
+  const conf = await send({
+    to: [f.epost],
+    reply_to: to[0],
+    subject: 'Tack för er förfrågan – Julgransgruppen',
+    html: customerEmail(f),
+  });
+  if (!conf.ok) console.error('[forfragan] Resend (bekräftelse)', conf.status, await conf.text());
+
   return { status: 200, json: { ok: true } };
 }
 
