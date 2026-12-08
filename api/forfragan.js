@@ -12,7 +12,7 @@ import { internalEmail, customerEmail } from './_email.js';
 function clean(body) {
   const pick = (k, max = 200) => String(body?.[k] ?? '').trim().slice(0, max);
   return {
-    storlek: pick('storlek') === 'Stor' ? 'Stor (2,5 x 3 m)' : 'Normal (1,8 x 2,4 m)',
+    storlek: pick('storlek') === 'Stor' ? 'Stor (2,5–3 m)' : 'Normal (1,8–2,4 m)',
     antal: Math.max(1, Math.min(50, parseInt(pick('antal'), 10) || 1)),
     leverans: `${pick('datum', 10) || 'ej vald'}, ${pick('tid', 40) || 'tid ej vald'}`,
     datum: pick('datum', 10),

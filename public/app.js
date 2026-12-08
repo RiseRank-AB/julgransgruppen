@@ -153,6 +153,27 @@
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
       });
       if (!res.ok) throw new Error(String(res.status));
+      // Spårning: ett inskick med granarnas värde (exkl. moms) till GA4 och Google Ads via GTM
+      const antalGranar = Math.max(1, parseInt(data.antal, 10) || 1);
+      const styckpris = PRIS[data.storlek] || PRIS.Normal;
+      const varde = styckpris * antalGranar;
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ ecommerce: null });
+      window.dataLayer.push({
+        event: 'generate_lead',
+        value: varde,
+        currency: 'SEK',
+        lead_storlek: data.storlek,
+        lead_antal: antalGranar,
+        lead_leveransdag: data.datum,
+        lead_tid: data.tid,
+        transaction_id: 'jg-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        ecommerce: {
+          value: varde,
+          currency: 'SEK',
+          items: [{ item_id: data.storlek.toLowerCase(), item_name: 'Julgran ' + data.storlek, price: styckpris, quantity: antalGranar }],
+        },
+      });
       document.getElementById('doneEmail').textContent = data.epost;
       form.hidden = true;
       const done = document.getElementById('done');
