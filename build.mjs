@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const dist = join(root, 'dist');
-const SITE = 'https://julgransgruppen.se';
+const SITE = 'https://www.julgransgruppen.se';
 
 export async function build() {
   const layout = await readFile(join(root, 'src/layout.html'), 'utf8');
@@ -28,6 +28,7 @@ export async function build() {
     let html = layout
       .replace('{{body}}', body)
       .replace(/<!--@(\w+)-->/g, (_, k) => partials[k] ?? '')
+      .replaceAll('{{ogtitle}}', meta.ogtitle || meta.title)
       .replaceAll('{{title}}', meta.title)
       .replaceAll('{{description}}', meta.description)
       .replaceAll('{{canonical}}', SITE + '/' + slug)
