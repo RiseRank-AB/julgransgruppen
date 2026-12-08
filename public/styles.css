@@ -224,8 +224,9 @@ h2 { font-size: clamp(32px, 3.4vw, 46px); line-height: 1.1; letter-spacing: -0.0
 .cmp-img { width: 100%; aspect-ratio: 4 / 3; margin-bottom: 10px; }
 .cmp-img::after { inset: 10px; }
 .cmp-head h3 { font-size: 30px; line-height: 1; }
-.cmp-price { margin: 4px 0 0; font: 400 28px/1.1 var(--serif); color: var(--ink); font-variant-numeric: tabular-nums; }
-.cmp-price span { font: 400 13px/1 var(--sans); color: var(--ink-3); margin-left: 4px; }
+.cmp-price { font: 400 26px/1.1 var(--serif); color: var(--ink); font-variant-numeric: tabular-nums; }
+.cmp-row-price { min-height: 72px; }
+.cmp-label small { font-size: 13px; font-weight: 400; color: var(--ink-3); margin-left: 4px; }
 .cmp-btn { margin-top: 8px; min-width: 160px; border-radius: 999px; }
 .cmp-body { border-top: 1px solid var(--line-light); }
 .cmp-row { align-items: center; min-height: 56px; border-bottom: 1px solid var(--line-light); }
@@ -536,7 +537,6 @@ input:focus, textarea:focus { outline: none; background: #FFFFFF; border-color: 
   .cmp-head { gap: 8px; padding-bottom: 20px; }
   .cmp-head h3 { font-size: 24px; }
   .cmp-price { font-size: 22px; }
-  .cmp-price span { display: block; margin: 4px 0 0; }
   .cmp-btn { min-width: 0; width: 100%; padding: 0 12px; }
   .cmp-row { grid-template-areas: "label label" "a b"; min-height: 0; padding: 10px 0; row-gap: 4px; }
   .cmp-label { grid-area: label; text-align: center; padding: 0; font-size: 13px; color: var(--ink-3); }
