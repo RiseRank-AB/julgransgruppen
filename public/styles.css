@@ -183,7 +183,8 @@ h2 { font-size: clamp(32px, 3.4vw, 46px); line-height: 1.1; letter-spacing: -0.0
   transition: border-color var(--fast) var(--ease), box-shadow 200ms var(--ease);
 }
 .size-tile:hover { border-color: #CFC5AF; box-shadow: 0 16px 32px -20px rgba(26, 31, 26, 0.25); }
-.size-tile-img { border-radius: 0; aspect-ratio: 4 / 5; }
+.size-tile-img { border-radius: 0; aspect-ratio: auto; min-height: 100%; }
+.size-tile-img img { position: absolute; inset: 0; }
 .size-tile-img::after { inset: 10px; }
 .size-tile-body { padding: 28px; display: flex; flex-direction: column; gap: 12px; }
 .size-tile-top { display: flex; flex-direction: column; gap: 8px; }
