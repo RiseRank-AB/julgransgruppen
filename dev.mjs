@@ -22,7 +22,7 @@ http.createServer(async (req, res) => {
   }
   // Förhandsvisning av mejlen: /mejl/intern och /mejl/kund
   if (url.pathname === '/mejl/intern' || url.pathname === '/mejl/kund') {
-    const ex = { storlek: 'Normal (2–2,2 m)', antal: 2, datum: '2026-12-15', tid: 'Förmiddag 08–12', namn: 'Anna Lindqvist', foretag: 'Exempelbolaget AB', epost: 'anna@exempelbolaget.se', telefon: '070-123 45 67', adress: 'Kungsgatan 12', postnummer: '111 43', ort: 'Stockholm', meddelande: 'Portkod 1234. Granen ska stå i receptionen på plan 3.', pris: 12980 };
+    const ex = { storlek: 'Normal (2–2,2 meter hög)', antal: 2, datum: '2026-12-15', tid: 'Förmiddag 08–12', namn: 'Anna Lindqvist', foretag: 'Exempelbolaget AB', epost: 'anna@exempelbolaget.se', telefon: '070-123 45 67', adress: 'Kungsgatan 12', postnummer: '111 43', ort: 'Stockholm', meddelande: 'Portkod 1234. Granen ska stå i receptionen på plan 3.', pris: 12980 };
     const { internalEmail: ie, customerEmail: ce } = await import('./api/_email.js?t=' + Date.now());
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
     return res.end(url.pathname.endsWith('intern') ? ie(ex) : ce(ex));

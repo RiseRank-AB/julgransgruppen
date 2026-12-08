@@ -149,7 +149,7 @@ export function customerEmail(f) {
         intro: 'Vi går igenom den och bekräftar leveransdag och tid så snart vi kan. Förfrågan är inte bindande.',
       }),
       details([
-        ['Gran', `Svensk kungsgran, ${esc(f.storlek)}`],
+        ['Gran', `Äkta svensk kungsgran, ${esc(f.storlek)}`],
         ['Antal', esc(f.antal)],
         ['Önskad leverans', `${datumText(f.datum)}<br><span style="font-weight:400;color:${C.muted};">${esc(f.tid)}</span>`],
         ['Leveransadress', `${esc(f.adress)}<br>${esc(f.postnummer)} ${esc(f.ort)}`],
