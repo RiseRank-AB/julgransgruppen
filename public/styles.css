@@ -319,6 +319,7 @@ h2 { font-size: clamp(32px, 3.4vw, 46px); line-height: 1.1; letter-spacing: -0.0
 /* ---------- Formulär ---------- */
 .page-form { background: var(--cream-bg); }
 .form-section { background: var(--cream-bg); color: var(--ink); padding-top: 80px; }
+.section-cream + .form-section { padding-top: 16px; }
 .form-wrap { display: grid; grid-template-columns: 1fr 1.35fr; gap: 64px; align-items: start; }
 .form-intro { position: sticky; top: 132px; }
 .form-intro .form-title { font-size: clamp(40px, 4.4vw, 56px); line-height: 1.05; letter-spacing: -0.02em; }
