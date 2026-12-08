@@ -54,11 +54,15 @@
     calPrev.disabled = view <= firstMonth;
     calNext.disabled = view >= lastMonth;
     calGrid.innerHTML = '';
-    const lead = (view.getDay() + 6) % 7; // måndag först
-    for (let i = 0; i < lead; i++) calGrid.appendChild(document.createElement('span'));
+    // Bara måndag–fredag visas
     const days = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+    let firstWeekday = 1;
+    while ([0, 6].includes(new Date(view.getFullYear(), view.getMonth(), firstWeekday).getDay())) firstWeekday++;
+    const lead = new Date(view.getFullYear(), view.getMonth(), firstWeekday).getDay() - 1;
+    for (let i = 0; i < lead; i++) calGrid.appendChild(document.createElement('span'));
     for (let n = 1; n <= days; n++) {
       const d = new Date(view.getFullYear(), view.getMonth(), n);
+      if (d.getDay() === 0 || d.getDay() === 6) continue;
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'cal-day';
