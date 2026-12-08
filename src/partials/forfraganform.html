@@ -50,7 +50,7 @@
               <button type="button" class="cal-nav" id="calNext" aria-label="Nästa månad"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
             </div>
             <div class="cal-week" aria-hidden="true"><span>Mån</span><span>Tis</span><span>Ons</span><span>Tor</span><span>Fre</span><span>Lör</span><span>Sön</span></div>
-            <div class="cal-grid" id="calGrid" role="grid"></div>
+            <div class="cal-grid" id="calGrid" role="group" aria-label="Välj leveransdag"></div>
           </div>
           <input type="hidden" name="datum" id="datum">
           <p class="hint" id="calHint">Vardagar fram till 22 december. Leverans samma dag går inte att boka.</p>
@@ -124,7 +124,7 @@
 
       <div class="form-done" id="done" hidden>
         <svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-        <h2>Tack, vi har tagit emot er förfrågan</h2>
+        <p class="form-done-title">Tack, vi har tagit emot er förfrågan</p>
         <p>Vi bekräftar leveransdag och tid till <span id="doneEmail"></span>.</p>
       </div>
     </div>

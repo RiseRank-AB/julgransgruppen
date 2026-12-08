@@ -56,6 +56,67 @@ async function rewriteImages(html, root) {
   return res.replace('{{preload}}', '');
 }
 
+const ORG_ID = SITE + '/#org';
+const CRUMBS = {
+  'storlekar/': 'Storlekar', 'sa-funkar-det/': 'Så funkar det', 'leverans/': 'Leverans',
+  'vanliga-fragor/': 'Frågor och svar', 'kontakt/': 'Kontakt', 'forfragan/': 'Förfråga julgran',
+};
+const KOMMUNER = ['Botkyrka','Danderyd','Ekerö','Haninge','Huddinge','Järfälla','Lidingö','Nacka','Norrtälje','Nykvarn','Nynäshamn','Salem','Sigtuna','Sollentuna','Solna','Stockholm','Sundbyberg','Södertälje','Tyresö','Täby','Upplands-Bro','Upplands Väsby','Vallentuna','Vaxholm','Värmdö','Österåker'];
+const SIZES = [
+  { name: 'Normal', height: '2–2,2 meter', price: 6490 },
+  { name: 'Stor', height: '2,7–3 meter', price: 8990 },
+];
+const text = (h) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+
+// Strukturerad data per sida: alltid WebSite + LocalBusiness; tjänst med priser
+// på start/storlekar; FAQPage byggd ur sidans egna <details>; brödsmulor på undersidor.
+function jsonLd(slug, body) {
+  const graph = [
+    { '@type': 'WebSite', '@id': SITE + '/#website', name: 'Julgransgruppen', url: SITE + '/', inLanguage: 'sv-SE', publisher: { '@id': ORG_ID } },
+    {
+      '@type': 'LocalBusiness', '@id': ORG_ID, name: 'Julgransgruppen', url: SITE + '/',
+      telephone: '+46707950997', email: 'info@julgransgruppen.se',
+      image: SITE + '/og-julgransgruppen.jpg', logo: SITE + '/icon-512.png',
+      description: 'Äkta svensk kungsgran till företag i Stockholms län, levererad, uppsatt och pyntad på kontoret. Pyntet behåller kunden och granen hämtas efter jul.',
+      priceRange: '6 490–8 990 kr exkl. moms',
+      areaServed: { '@type': 'AdministrativeArea', name: 'Stockholms län' },
+      parentOrganization: { '@type': 'Organization', name: 'RiseRank AB', taxID: '559177-2875' },
+      contactPoint: { '@type': 'ContactPoint', telephone: '+46707950997', email: 'info@julgransgruppen.se', contactType: 'customer service', availableLanguage: 'sv' },
+    },
+  ];
+  if (slug === '' || slug === 'storlekar/') {
+    graph.push({
+      '@type': 'Service', '@id': SITE + '/#tjanst', name: 'Julgran till kontoret',
+      serviceType: 'Leverans, uppsättning och pyntning av julgran',
+      description: 'Svensk kungsgran levereras, bärs in, sätts upp och pyntas på kontoret. Efter jul tas pyntet ner och granen hämtas till återvinning. Pyntet får kunden behålla.',
+      provider: { '@id': ORG_ID },
+      audience: { '@type': 'BusinessAudience', name: 'Företag' },
+      areaServed: KOMMUNER.map((k) => ({ '@type': 'City', name: k })),
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog', name: 'Storlekar',
+        itemListElement: SIZES.map((z) => ({
+          '@type': 'Offer', name: `${z.name}, ${z.height}`, url: `${SITE}/forfragan/?storlek=${z.name.toLowerCase()}`,
+          priceCurrency: 'SEK', price: z.price, availability: 'https://schema.org/InStock',
+          priceSpecification: { '@type': 'UnitPriceSpecification', price: z.price, priceCurrency: 'SEK', valueAddedTaxIncluded: false, referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitText: 'gran' } },
+          eligibleCustomerType: 'https://schema.org/Business',
+          itemOffered: { '@type': 'Product', name: `Svensk kungsgran ${z.name}, ${z.height}` },
+        })),
+      },
+    });
+  }
+  if (slug === 'vanliga-fragor/') {
+    const qa = [...body.matchAll(/<summary>([\s\S]*?)<\/summary>\s*<p>([\s\S]*?)<\/p>/g)];
+    graph.push({ '@type': 'FAQPage', mainEntity: qa.map(([, q, a]) => ({ '@type': 'Question', name: text(q), acceptedAnswer: { '@type': 'Answer', text: text(a) } })) });
+  }
+  if (CRUMBS[slug]) {
+    graph.push({ '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Julgransgruppen', item: SITE + '/' },
+      { '@type': 'ListItem', position: 2, name: CRUMBS[slug], item: SITE + '/' + slug },
+    ] });
+  }
+  return `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })}</script>`;
+}
+
 export async function build() {
   const layout = await readFile(join(root, 'src/layout.html'), 'utf8');
   const partials = {};
@@ -72,7 +133,7 @@ export async function build() {
     const m = src.match(/^<!--@meta\s*(\{[\s\S]*?\})\s*-->/);
     const meta = JSON.parse(m[1]);
     const body = src.slice(m[0].length).replace(/<!--@(\w+)-->/g, (_, k) => partials[k] ?? '');
-    const bodyOut = f === 'forfragan.html' ? body.replace('<h2 class="form-title">Förfråga julgran</h2>', '<h1 class="form-title">Förfråga julgran</h1>') : body;
+    const bodyOut = f === 'forfragan.html' ? body.replace('<h2 class="form-title">Förfråga julgran</h2>', '<h1 class="form-title">Förfråga julgran till kontoret</h1>') : body;
     const slug = f === 'index.html' ? '' : f.replace('.html', '') + '/';
     let html = layout
       .replace('{{body}}', bodyOut)
@@ -81,7 +142,8 @@ export async function build() {
       .replaceAll('{{title}}', meta.title)
       .replaceAll('{{description}}', meta.description)
       .replaceAll('{{canonical}}', SITE + '/' + slug)
-      .replaceAll('{{bodyclass}}', meta.bodyclass || '');
+      .replaceAll('{{bodyclass}}', meta.bodyclass || '')
+      .replace('{{jsonld}}', jsonLd(slug, bodyOut));
     // markera aktiv länk i menyn
     html = await rewriteImages(html, root);
     html = html.replace(new RegExp(`(<a[^>]+href="/${slug}"(?![^>]*aria-current))`, 'g'), slug ? '$1 aria-current="page"' : '$1');
@@ -90,8 +152,9 @@ export async function build() {
     await writeFile(join(outDir, 'index.html'), html);
     urls.push(SITE + '/' + slug);
   }
+  const today = new Date().toISOString().slice(0, 10);
   await writeFile(join(dist, 'sitemap.xml'),
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   await writeFile(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 }
 
