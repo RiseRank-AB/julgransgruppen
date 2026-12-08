@@ -45,5 +45,18 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "julgransgruppen-1.vercel.app"
+        }
+      ],
+      "destination": "https://www.julgransgruppen.se/:path*",
+      "permanent": true
+    }
   ]
 }
