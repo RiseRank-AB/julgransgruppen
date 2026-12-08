@@ -153,9 +153,12 @@ export async function build() {
     urls.push(SITE + '/' + slug);
   }
   const today = new Date().toISOString().slice(0, 10);
+  // Startsidan först, sedan i menyordning
+  const ORDER = ['', 'storlekar/', 'sa-funkar-det/', 'leverans/', 'vanliga-fragor/', 'kontakt/', 'forfragan/'];
+  urls.sort((a, b) => ORDER.indexOf(a.slice(SITE.length + 1)) - ORDER.indexOf(b.slice(SITE.length + 1)));
   await writeFile(join(dist, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
-  await writeFile(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+  await writeFile(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) build().then(() => console.log('dist/ klar'));
