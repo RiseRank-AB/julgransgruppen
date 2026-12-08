@@ -1,12 +1,14 @@
-// Vercel-funktion: tar emot förfrågan från formuläret och skickar två mejl via Resend:
+// Vercel-funktion: tar emot förfrågan från formuläret och skickar två mejl:
 // en notis till Julgransgruppen (info@) och en bekräftelse till kunden.
 //
-// Sätt i Vercel:
-//   RESEND_API_KEY   – nyckel från Resend (avsändardomänen verifierad där)
-//   FORFRAGAN_TILL   – mottagare av notisen, kommaseparerat (standard: info@julgransgruppen.se)
-//   FORFRAGAN_FRAN   – avsändare, t.ex. "Julgransgruppen <info@julgransgruppen.se>"
-// Utan RESEND_API_KEY loggas förfrågan bara (lokalt läge).
+// Avsändning, i den här ordningen:
+//   1. Google Workspace (SMTP): GMAIL_USER (t.ex. info@julgransgruppen.se) + GMAIL_APP_PASSWORD
+//      (ett applösenord från Google-kontot). Mejlen skickas från info@ och syns under Skickat.
+//   2. Resend: RESEND_API_KEY (+ FORFRAGAN_FRAN med en verifierad domän).
+//   3. Ingetdera satt: förfrågan loggas bara (lokalt läge).
+// FORFRAGAN_TILL – mottagare av notisen, kommaseparerat (standard: info@julgransgruppen.se)
 
+import nodemailer from 'nodemailer';
 import { internalEmail, customerEmail } from './_email.js';
 
 function clean(body) {
@@ -53,41 +55,56 @@ export async function handle(body) {
     ['Adress', `${f.adress}, ${f.postnummer} ${f.ort}`], ['Övrigt', f.meddelande || '–'],
   ].map(([k, v]) => `${k}: ${v}`).join('\n');
 
-  const key = process.env.RESEND_API_KEY;
   const to = (process.env.FORFRAGAN_TILL || 'info@julgransgruppen.se').split(',').map((s) => s.trim()).filter(Boolean);
-  const from = process.env.FORFRAGAN_FRAN || 'Julgransgruppen <info@julgransgruppen.se>';
-  if (!key || !to.length) {
+  const gmailUser = process.env.GMAIL_USER;
+  const gmailPass = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
+  const resendKey = process.env.RESEND_API_KEY;
+
+  const notis = {
+    to,
+    replyTo: f.epost,
+    subject: `Ny förfrågan: ${f.foretag || f.namn} – ${f.antal} st ${f.storlek.split(' ')[0]}`,
+    text,
+    html: internalEmail(f),
+  };
+  const bekraftelse = {
+    to: [f.epost],
+    replyTo: to[0],
+    subject: 'Tack för er förfrågan – Julgransgruppen',
+    html: customerEmail(f),
+  };
+
+  let send;
+  if (gmailUser && gmailPass) {
+    const transport = nodemailer.createTransport({
+      host: 'smtp.gmail.com', port: 465, secure: true,
+      auth: { user: gmailUser, pass: gmailPass },
+    });
+    const from = process.env.FORFRAGAN_FRAN || `Julgransgruppen <${gmailUser}>`;
+    send = async (m) => {
+      try { await transport.sendMail({ from, ...m }); return true; }
+      catch (e) { console.error('[forfragan] Gmail', e?.message || e); return false; }
+    };
+  } else if (resendKey) {
+    const from = process.env.FORFRAGAN_FRAN || 'Julgransgruppen <info@julgransgruppen.se>';
+    send = async ({ replyTo, ...m }) => {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from, reply_to: replyTo, ...m }),
+      });
+      if (!res.ok) console.error('[forfragan] Resend', res.status, await res.text());
+      return res.ok;
+    };
+  } else {
     console.log('[forfragan] mejl ej konfigurerat, förfrågan:\n' + text);
     return { status: 200, json: { ok: true, mail: 'skipped' } };
   }
 
-  const send = (payload) => fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from, ...payload }),
-  });
-
   // 1. Notis till oss – svar går direkt till kunden
-  const res = await send({
-    to,
-    reply_to: f.epost,
-    subject: `Ny förfrågan: ${f.foretag || f.namn} – ${f.antal} st ${f.storlek.split(' ')[0]}`,
-    text,
-    html: internalEmail(f),
-  });
-  if (!res.ok) {
-    console.error('[forfragan] Resend (notis)', res.status, await res.text());
-    return { status: 502, json: { ok: false } };
-  }
-
+  if (!(await send(notis))) return { status: 502, json: { ok: false } };
   // 2. Bekräftelse till kunden – ett fel här ska inte stoppa förfrågan
-  const conf = await send({
-    to: [f.epost],
-    reply_to: to[0],
-    subject: 'Tack för er förfrågan – Julgransgruppen',
-    html: customerEmail(f),
-  });
-  if (!conf.ok) console.error('[forfragan] Resend (bekräftelse)', conf.status, await conf.text());
+  await send(bekraftelse);
 
   return { status: 200, json: { ok: true } };
 }

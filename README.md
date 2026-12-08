@@ -7,5 +7,9 @@ Sajten för Julgransgruppen (drivs av RiseRank AB): svensk kungsgran levererad, 
 - `api/forfragan.js` – Vercel-funktion som mejlar förfrågningar via Resend
 - `npm run dev` – lokalt på http://localhost:3030, `npm run build` – bygger till `dist/`
 
-## Aktivera mejl när domänen är inkopplad
-Sätt i Vercel: `RESEND_API_KEY`, ev. `FORFRAGAN_TILL` (mottagare, kommaseparerat; standard info@julgransgruppen.se), `FORFRAGAN_FRAN` (t.ex. `Julgransgruppen <forfragan@julgransgruppen.se>`). Verifiera domänen i Resend. Utan nyckel loggas förfrågan bara.
+## Mejl från formuläret
+Formuläret skickar en notis till info@ och en bekräftelse till kunden (`api/forfragan.js`, mallar i `api/_email.js`).
+
+**Google Workspace (används i första hand):** sätt i Vercel `GMAIL_USER=info@julgransgruppen.se` och `GMAIL_APP_PASSWORD` (applösenord, kräver tvåstegsverifiering på kontot). Domänen behöver Googles MX, SPF (`v=spf1 include:_spf.google.com ~all`) och DKIM (`google._domainkey`).
+
+**Resend (alternativ):** `RESEND_API_KEY` + `FORFRAGAN_FRAN`. Utan uppgifter loggas förfrågan bara.
