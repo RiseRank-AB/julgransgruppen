@@ -86,7 +86,7 @@ const header = () => `<tr><td style="background:${C.forest};padding:30px 0 26px;
 
 const footer = (replyLine) => `<tr><td style="padding:28px 40px;background:${C.footer};border-top:1px solid ${C.line};text-align:center;">
   <p style="margin:0 0 6px;font-family:${SANS};font-size:13px;color:${C.muted};line-height:1.6;">${replyLine}</p>
-  <p style="margin:0;font-family:${SANS};font-size:12px;color:${C.faint};">Julgransgruppen&nbsp;&nbsp;·&nbsp;&nbsp;<a href="tel:+46707950997" style="color:${C.faint};text-decoration:none;">070 795 09 97</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="${SITE}/" style="color:${C.faint};text-decoration:none;">julgransgruppen.se</a></p>
+  <p style="margin:0;font-family:${SANS};font-size:12px;color:${C.faint};">Julgransgruppen&nbsp;&nbsp;·&nbsp;&nbsp;<a href="tel:+46707950997" style="color:${C.faint};text-decoration:none;">+46 70 795 09 97</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="${SITE}/" style="color:${C.faint};text-decoration:none;">julgransgruppen.se</a></p>
   <p style="margin:6px 0 0;font-family:${SANS};font-size:11px;color:${C.faint};">Julgransgruppen drivs av RiseRank AB</p>
 </td></tr>`;
 
@@ -161,7 +161,7 @@ export function customerEmail(f) {
         { title: 'Vi hämtar efter jul', body: 'Efter helgerna tar vi ner pyntet och tar med granen till återvinning.' },
       ], 'Så går det till'),
       button(`${SITE}/sa-funkar-det/`, 'Läs mer om hur det går till'),
-      panel(`Har ni frågor? Ring oss på <a href="tel:+46707950997" style="color:${C.forest};font-weight:600;">070 795 09 97</a> eller svara på det här mejlet.`),
+      panel(`Har ni frågor? Ring oss på <a href="tel:+46707950997" style="color:${C.forest};font-weight:600;">+46 70 795 09 97</a> eller svara på det här mejlet.`),
     ],
     replyLine: 'Har ni frågor? Svara direkt på detta mejl så hjälper vi er.',
   });
