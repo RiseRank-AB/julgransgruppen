@@ -43,8 +43,9 @@ export async function handle(body) {
     return { status: 400, json: { ok: false, error: 'Ofullständig förfrågan' } };
   }
 
+  const pris = (f.storlek.startsWith('Stor') ? 8990 : 6490) * f.antal;
   const rows = [
-    ['Storlek', f.storlek], ['Antal', f.antal], ['Leverans', f.leverans],
+    ['Storlek', f.storlek], ['Antal', f.antal], ['Pris', `${pris.toLocaleString('sv-SE')} kr exkl. moms`], ['Leverans', f.leverans],
     ['Namn', f.namn], ['Företag', f.foretag || '–'], ['E-post', f.epost], ['Telefon', f.telefon],
     ['Adress', `${f.adress}, ${f.postnummer} ${f.ort}`], ['Övrigt', f.meddelande || '–'],
   ];

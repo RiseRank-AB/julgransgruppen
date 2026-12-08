@@ -1,10 +1,10 @@
-<!--@meta {"title":"Förfråga julgran | Julgransgruppen","description":"Skicka en förfrågan om svensk kungsgran levererad, uppsatt och pyntad i Stockholms län. Vi återkommer med pris och leveransdag.","bodyclass":"page-form"}-->
+<!--@meta {"title":"Förfråga julgran | Julgransgruppen","description":"Skicka en förfrågan om svensk kungsgran levererad, uppsatt och pyntad i Stockholms län. Vi bekräftar leveransdag och tid.","bodyclass":"page-form"}-->
 <section class="section form-section">
   <div class="wrap form-wrap">
     <div class="form-intro">
       <p class="eyebrow eyebrow-dark">Förfrågan</p>
       <h1>Förfråga julgran</h1>
-      <p>Fyll i formuläret så återkommer vi med pris och bekräftar leveransdagen. Förfrågan är inte bindande.</p>
+      <p>Fyll i formuläret så bekräftar vi leveransdag och tid. Förfrågan är inte bindande.</p>
       <div class="summary framed">
         <img src="/img/pyntad-gran.jpg" alt="Pyntad julgran" id="summaryImg">
       </div>
@@ -23,11 +23,11 @@
           <div class="seg">
             <label class="seg-opt">
               <input type="radio" name="storlek" value="Normal" checked>
-              <span><strong>Normal</strong><small>1,8–2,4 m</small></span>
+              <span><strong>Normal</strong><small>1,8–2,4 m · 6 490 kr</small></span>
             </label>
             <label class="seg-opt">
               <input type="radio" name="storlek" value="Stor">
-              <span><strong>Stor</strong><small>2,5–3 m</small></span>
+              <span><strong>Stor</strong><small>2,5–3 m · 8 990 kr</small></span>
             </label>
           </div>
         </fieldset>
@@ -110,6 +110,12 @@
         </div>
         <input type="text" name="webbplats" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 
+        <div class="total" aria-live="polite">
+          <span>Totalt</span>
+          <strong id="total">6 490 kr</strong>
+          <small>exkl. moms · leverans, pyntning och återvinning ingår</small>
+        </div>
+
         <div class="form-foot">
           <button class="btn btn-dark btn-lg" type="submit" id="submit">Skicka förfrågan</button>
           <p class="form-status" id="status" role="status" aria-live="polite"></p>
@@ -119,7 +125,7 @@
       <div class="form-done" id="done" hidden>
         <svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
         <h2>Tack, vi har tagit emot din förfrågan</h2>
-        <p>Vi återkommer till <span id="doneEmail"></span> med pris och leveransdag.</p>
+        <p>Vi bekräftar leveransdag och tid till <span id="doneEmail"></span>.</p>
       </div>
     </div>
   </div>

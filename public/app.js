@@ -22,14 +22,26 @@
     form.querySelector(`input[name="storlek"][value="${v}"]`).checked = true;
     if (summaryImg) summaryImg.src = imgFor[v];
   }
+  setTimeout(() => updateTotal(), 0);
   form.querySelectorAll('input[name="storlek"]').forEach((r) =>
     r.addEventListener('change', () => { if (summaryImg) summaryImg.src = imgFor[r.value]; }));
+
+  // Totalsumma (exkl. moms)
+  const PRIS = { Normal: 6490, Stor: 8990 };
+  const totalEl = document.getElementById('total');
+  const updateTotal = () => {
+    const n = Math.max(1, parseInt(form.antal.value, 10) || 1);
+    totalEl.textContent = (PRIS[form.storlek.value] * n).toLocaleString('sv-SE') + ' kr';
+  };
+  form.addEventListener('change', updateTotal);
+  form.addEventListener('input', updateTotal);
 
   // Antal: plus/minus
   const antal = form.antal;
   form.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => {
     const n = Math.min(50, Math.max(1, (parseInt(antal.value, 10) || 1) + Number(b.dataset.step)));
     antal.value = n;
+    updateTotal();
   }));
 
   // Kalender: vardagar från och med nästa dag, samma dag spärras alltid
