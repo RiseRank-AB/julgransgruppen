@@ -13,7 +13,7 @@ function clean(body) {
   return {
     storlek: pick('storlek') === 'Stor' ? 'Stor (2,5–3 m)' : 'Normal (1,8–2,4 m)',
     antal: Math.max(1, Math.min(50, parseInt(pick('antal'), 10) || 1)),
-    leverans: pick('leveransval') === 'datum' && pick('datum') ? `Önskat datum: ${pick('datum')}` : 'Så snart som möjligt (2–5 arbetsdagar)',
+    leverans: `${pick('datum', 10) || 'ej vald'}, ${pick('tid', 40) || 'tid ej vald'}`,
     namn: pick('namn'),
     foretag: pick('foretag'),
     epost: pick('epost'),
@@ -28,6 +28,14 @@ function clean(body) {
 export async function handle(body) {
   if (body?.webbplats) return { status: 200, json: { ok: true } }; // honungsfälla
   const f = clean(body);
+  // Leveransdag: vardag, tidigast i morgon (svensk tid). Samma dag spärras alltid.
+  const datum = String(body?.datum ?? '');
+  const idag = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Stockholm' });
+  const dag = /^\d{4}-\d{2}-\d{2}$/.test(datum) ? new Date(datum + 'T12:00:00Z').getUTCDay() : -1;
+  const tidOk = ['Förmiddag 08–12', 'Eftermiddag 13–17'].includes(String(body?.tid ?? ''));
+  if (dag < 1 || dag > 5 || datum <= idag || !tidOk) {
+    return { status: 400, json: { ok: false, error: 'Ogiltig leveransdag eller tid' } };
+  }
   if (!f.namn || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.epost) || !f.telefon || !f.adress) {
     return { status: 400, json: { ok: false, error: 'Ofullständig förfrågan' } };
   }

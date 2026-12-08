@@ -42,23 +42,32 @@
         </div>
 
         <fieldset class="field">
-          <legend>Leverans</legend>
+          <legend>Leveransdag</legend>
+          <div class="cal" id="cal">
+            <div class="cal-head">
+              <button type="button" class="cal-nav" id="calPrev" aria-label="Föregående månad"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+              <span class="cal-month" id="calMonth" aria-live="polite"></span>
+              <button type="button" class="cal-nav" id="calNext" aria-label="Nästa månad"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+            </div>
+            <div class="cal-week" aria-hidden="true"><span>Mån</span><span>Tis</span><span>Ons</span><span>Tor</span><span>Fre</span><span>Lör</span><span>Sön</span></div>
+            <div class="cal-grid" id="calGrid" role="grid"></div>
+          </div>
+          <input type="hidden" name="datum" id="datum">
+          <p class="hint" id="calHint">Välj en vardag. Leverans samma dag går inte att boka.</p>
+        </fieldset>
+
+        <fieldset class="field" id="tidField">
+          <legend>Tid</legend>
           <div class="seg">
             <label class="seg-opt">
-              <input type="radio" name="leveransval" value="snarast" checked>
-              <span><strong>Så snart som möjligt</strong><small>2–5 arbetsdagar</small></span>
+              <input type="radio" name="tid" value="Förmiddag 08–12">
+              <span><strong>Förmiddag</strong><small>08–12</small></span>
             </label>
             <label class="seg-opt">
-              <input type="radio" name="leveransval" value="datum">
-              <span><strong>Välj ett datum</strong><small>Senare leverans</small></span>
+              <input type="radio" name="tid" value="Eftermiddag 13–17">
+              <span><strong>Eftermiddag</strong><small>13–17</small></span>
             </label>
           </div>
-          <div class="date-field" id="dateField" hidden>
-            <label for="datum">Önskat leveransdatum</label>
-            <input id="datum" name="datum" type="date">
-            <p class="hint" id="dateHint">Vardagar, tidigast om fem arbetsdagar</p>
-          </div>
-          <p class="hint">Vi levererar vardagar under kontorstid</p>
         </fieldset>
 
         <div class="row">

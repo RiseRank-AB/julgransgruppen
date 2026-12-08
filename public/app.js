@@ -10,9 +10,6 @@
   const form = document.getElementById('form');
   if (!form) return;
 
-  const dateField = document.getElementById('dateField');
-  const dateInput = document.getElementById('datum');
-  const dateHint = document.getElementById('dateHint');
   const status = document.getElementById('status');
   const submit = document.getElementById('submit');
   const summaryImg = document.getElementById('summaryImg');
@@ -35,23 +32,57 @@
     antal.value = n;
   }));
 
-  // Tidigaste valbara datum: fem arbetsdagar fram
-  const addWorkdays = (from, n) => {
-    const d = new Date(from);
-    while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) n--; }
-    return d;
-  };
+  // Kalender: vardagar från och med nästa dag, samma dag spärras alltid
+  const datumInput = document.getElementById('datum');
+  const calGrid = document.getElementById('calGrid');
+  const calMonth = document.getElementById('calMonth');
+  const calPrev = document.getElementById('calPrev');
+  const calNext = document.getElementById('calNext');
+  const calHint = document.getElementById('calHint');
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const minDate = addWorkdays(new Date(), 5);
-  dateInput.min = iso(minDate);
-  dateHint.textContent = `Vardagar, tidigast ${minDate.toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' })}`;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const first = new Date(today); first.setDate(first.getDate() + 1);
+  while (first.getDay() === 0 || first.getDay() === 6) first.setDate(first.getDate() + 1);
+  const firstMonth = new Date(first.getFullYear(), first.getMonth(), 1);
+  const lastMonth = new Date(firstMonth.getFullYear(), firstMonth.getMonth() + 5, 1);
+  let view = new Date(firstMonth);
+  const selectable = (d) => d >= first && d.getDay() !== 0 && d.getDay() !== 6;
+  const longDate = (d) => d.toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' });
 
-  form.querySelectorAll('input[name="leveransval"]').forEach((r) => r.addEventListener('change', () => {
-    const show = form.leveransval.value === 'datum';
-    dateField.hidden = !show;
-    dateInput.required = show;
-    if (show) dateInput.focus();
-  }));
+  const renderCal = () => {
+    calMonth.textContent = view.toLocaleDateString('sv-SE', { month: 'long', year: 'numeric' });
+    calPrev.disabled = view <= firstMonth;
+    calNext.disabled = view >= lastMonth;
+    calGrid.innerHTML = '';
+    const lead = (view.getDay() + 6) % 7; // måndag först
+    for (let i = 0; i < lead; i++) calGrid.appendChild(document.createElement('span'));
+    const days = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+    for (let n = 1; n <= days; n++) {
+      const d = new Date(view.getFullYear(), view.getMonth(), n);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cal-day';
+      b.textContent = n;
+      b.dataset.date = iso(d);
+      b.setAttribute('aria-label', longDate(d));
+      if (d.getTime() === today.getTime()) b.classList.add('is-today');
+      if (!selectable(d)) b.disabled = true;
+      if (datumInput.value === b.dataset.date) { b.classList.add('is-selected'); b.setAttribute('aria-pressed', 'true'); }
+      calGrid.appendChild(b);
+    }
+  };
+  calGrid.addEventListener('click', (e) => {
+    const b = e.target.closest('.cal-day');
+    if (!b || b.disabled) return;
+    datumInput.value = b.dataset.date;
+    calHint.textContent = 'Vald dag: ' + longDate(new Date(b.dataset.date + 'T12:00'));
+    document.getElementById('cal').closest('.field').classList.remove('invalid');
+    document.getElementById('cal').closest('.field').querySelector('.field-error')?.remove();
+    renderCal();
+  });
+  calPrev.addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); renderCal(); });
+  calNext.addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); renderCal(); });
+  renderCal();
 
   const setError = (el, msg) => {
     const wrap = el.closest('.field, .date-field');
@@ -63,12 +94,14 @@
   };
   const clearError = (el) => {
     const wrap = el.closest?.('.field, .date-field');
+    if (el.name === 'tid') { const f = document.getElementById('tidField'); f.classList.remove('invalid'); f.querySelector('.field-error')?.remove(); return; }
     if (!wrap) return;
     wrap.classList.remove('invalid');
     wrap.querySelector('.field-error')?.remove();
     el.removeAttribute('aria-invalid');
   };
   form.addEventListener('input', (e) => clearError(e.target));
+  form.addEventListener('change', (e) => { if (e.target.name === 'tid') clearError(e.target); });
 
   const validate = () => {
     let first = null;
@@ -81,12 +114,8 @@
     check(form.adress, v('adress').length > 2, 'Fyll i leveransadressen');
     check(form.postnummer, /^\d{3}\s?\d{2}$/.test(v('postnummer')), 'Postnummer med fem siffror');
     check(form.ort, v('ort').length > 1, 'Fyll i ort');
-    if (form.leveransval.value === 'datum') {
-      const d = v('datum') ? new Date(v('datum') + 'T12:00') : null;
-      if (!d) check(dateInput, false, 'Välj ett datum');
-      else if (d.getDay() === 0 || d.getDay() === 6) check(dateInput, false, 'Vi levererar vardagar');
-      else check(dateInput, v('datum') >= dateInput.min, 'Välj ett senare datum');
-    }
+    if (!datumInput.value) { setError(calGrid, 'Välj en leveransdag'); first ??= calGrid.querySelector('.cal-day:not(:disabled)'); }
+    if (!form.querySelector('input[name="tid"]:checked')) { const r = form.querySelector('input[name="tid"]'); setError(r, 'Välj förmiddag eller eftermiddag'); first ??= r; }
     if (first) first.focus();
     return !first;
   };
