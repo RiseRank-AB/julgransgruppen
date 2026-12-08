@@ -139,20 +139,18 @@ h2 { font-size: clamp(32px, 3.4vw, 46px); line-height: 1.1; letter-spacing: -0.0
 .section-head p { margin: 16px 0 0; font-size: 18px; color: var(--text-2); }
 .section-cream .section-head p { color: var(--ink-3); }
 
-/* Jämförelse */
-.compare { display: grid; grid-template-columns: 1fr 1.25fr; gap: 64px; align-items: center; }
-.compare-head p { margin: 16px 0 32px; font-size: 18px; color: var(--text-2); }
-.compare-table { display: grid; grid-template-columns: 1fr 1fr; border-radius: 20px; overflow: hidden; border: 1px solid var(--line-dark); }
-.compare-col { padding: 32px; }
-.compare-col h3 { font-size: 22px; margin-bottom: 20px; }
-.compare-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-.compare-col li { display: flex; gap: 12px; align-items: flex-start; }
-.compare-col li::before { content: ""; flex: none; width: 18px; height: 18px; margin-top: 3px; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
-.compare-col-them { color: var(--text-3); }
-.compare-col-them h3 { color: var(--text-2); }
-.compare-col-them li::before { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M7 12h10'/%3E%3C/svg%3E"); }
-.compare-col-us { background: var(--cream-bg); color: var(--ink); }
-.compare-col-us li::before { color: var(--forest-600); --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
+/* Löftet: levererar, installerar, pyntar, hämtar */
+.promise { display: grid; grid-template-columns: 1.15fr 1fr; gap: 80px; align-items: center; }
+.promise h2 { font-size: clamp(34px, 3.6vw, 50px); line-height: 1.08; text-wrap: balance; }
+.promise-lead { margin: 20px 0 0; font-size: 18px; color: var(--text-2); max-width: 34em; }
+.promise-list { list-style: none; margin: 40px 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 32px 32px; }
+.promise-list li { display: grid; grid-template-columns: 48px 1fr; gap: 16px; align-items: start; }
+.promise-ico { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(214, 178, 122, 0.12); border: 1px solid rgba(214, 178, 122, 0.3); color: var(--gold); }
+.promise-ico .ico { width: 22px; height: 22px; }
+.promise-list h3 { font-size: 22px; margin: 2px 0 6px; }
+.promise-list p { margin: 0; color: var(--text-2); font-size: 15px; }
+.promise-photo { margin: 0; aspect-ratio: 4 / 5; box-shadow: 0 32px 64px -32px rgba(0, 0, 0, 0.6); }
+.promise-photo img { object-position: 50% 40%; }
 
 /* Storleksrutor på startsidan */
 .size-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
@@ -354,7 +352,7 @@ input:focus, textarea:focus { outline: none; background: #FFFFFF; border-color: 
 
 /* ---------- Mindre skärmar ---------- */
 @media (max-width: 1000px) {
-  .compare, .sizes, .guide, .timeline-wrap, .areas, .faq-wrap, .form-wrap { grid-template-columns: 1fr; gap: 48px; }
+  .promise, .sizes, .guide, .timeline-wrap, .areas, .faq-wrap, .form-wrap { grid-template-columns: 1fr; gap: 48px; }
   .size-tiles { grid-template-columns: 1fr; }
   .split-photo { grid-template-columns: 1fr; }
   .split-photo-img { min-height: 360px; }
@@ -392,8 +390,8 @@ input:focus, textarea:focus { outline: none; background: #FFFFFF; border-color: 
   .section { padding: 72px 0; }
   .section-head { margin-bottom: 40px; }
   .section-head-row { flex-direction: column; align-items: flex-start; gap: 20px; }
-  .compare-table { grid-template-columns: 1fr; }
-  .compare-col { padding: 24px; }
+  .promise-list { grid-template-columns: 1fr; gap: 24px; margin: 32px 0; }
+  .promise .btn { width: 100%; }
   .size-tile { grid-template-columns: 1fr; }
   .size-tile-img { aspect-ratio: 16 / 10; }
   .page-hero { min-height: 360px; }
