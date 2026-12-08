@@ -157,7 +157,7 @@
     submit.disabled = true;
     submit.textContent = 'Skickar…';
     try {
-      const res = await fetch('/api/forfragan', {
+      const res = await fetch('/api/forfragan/', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
       });
       if (!res.ok) throw new Error(String(res.status));
