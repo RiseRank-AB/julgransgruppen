@@ -13,7 +13,7 @@
 
   // ---------- Varukorg (sparas i webbläsaren) ----------
   const PRODUKTER = {
-    Normal: { namn: 'Julgran Normal', hojd: '2–2,2 meter', pris: 6490, url: '/julgran/normal/', bild: '/img/normal-kontor-640.webp' },
+    Normal: { namn: 'Julgran Normal', hojd: '2–2,2 meter', pris: 6490, url: '/julgran/normal/', bild: '/img/kontor-normal-640.webp' },
     Stor: { namn: 'Julgran Stor', hojd: '2,7–3 meter', pris: 8990, url: '/julgran/stor/', bild: '/img/stor-kontor-640.webp' },
   };
   const KEY = 'jg-cart';
@@ -125,7 +125,7 @@
     box.querySelector('.pd-next').addEventListener('click', () => showPd(pdIndex + 1));
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      if (e.target.closest('input, textarea, select, [contenteditable]') || e.altKey || e.metaKey || e.ctrlKey) return;
+      if (e.target.closest('input, textarea, select, [contenteditable], dialog') || e.altKey || e.metaKey || e.ctrlKey) return;
       e.preventDefault();
       showPd(pdIndex + (e.key === 'ArrowRight' ? 1 : -1));
     });
@@ -136,6 +136,138 @@
       if (x0 === null) return;
       const dx = e.changedTouches[0].clientX - x0; x0 = null;
       if (Math.abs(dx) > 40) showPd(pdIndex + (dx < 0 ? 1 : -1));
+    });
+  }
+
+  // ---------- Bildvisare i helskärm (klicka på produktbilden) ----------
+  if (pdMain && thumbs.length) {
+    const big = (img) => {
+      const set = (img.getAttribute('srcset') || '').split(',').map((x) => x.trim().split(' ')[0]).filter(Boolean);
+      return set[set.length - 1] || img.getAttribute('src');
+    };
+    const bilder = thumbs.map((t) => { const i = t.querySelector('img'); return { src: big(i), thumb: i.getAttribute('src'), alt: i.alt }; });
+    const titel = document.querySelector('.pd-info h1')?.textContent || 'Bild';
+    const dlg = document.createElement('dialog');
+    dlg.className = 'lb';
+    dlg.setAttribute('aria-label', `${titel}, bildvisare`);
+    dlg.setAttribute('autofocus', '');
+    dlg.tabIndex = -1;
+    dlg.innerHTML = `
+      <div class="lb-top"><span class="lb-count" aria-live="polite"></span><span class="lb-title">${titel}</span>
+        <button type="button" class="lb-btn lb-close" aria-label="Stäng bildvisaren"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+      <div class="lb-stage"><div class="lb-track"><img class="lb-img" alt="" draggable="false"></div>
+        ${bilder.length > 1 ? `<button type="button" class="lb-btn lb-nav lb-prev" aria-label="Föregående bild"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button type="button" class="lb-btn lb-nav lb-next" aria-label="Nästa bild"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>` : ''}
+      </div>
+      <div class="lb-thumbs">${bilder.length > 1 ? bilder.map((b, i) => `<button type="button" class="lb-thumb" data-i="${i}" aria-label="Visa bild ${i + 1}"><img src="${b.thumb}" alt=""></button>`).join('') : ''}</div>
+      <p class="lb-hint">Klicka på bilden för att zooma</p>`;
+    document.body.appendChild(dlg);
+    const lbImg = dlg.querySelector('.lb-img');
+    const track = dlg.querySelector('.lb-track');
+    const stage = dlg.querySelector('.lb-stage');
+    let lbIndex = 0;
+    let zoomed = false;
+    let lastFocus = null;
+
+    const setZoom = (on, x, y) => {
+      zoomed = on;
+      dlg.classList.toggle('is-zoomed', on);
+      if (on && x != null) lbImg.style.transformOrigin = `${x}% ${y}%`;
+      if (!on) lbImg.style.transformOrigin = '';
+    };
+    const lbShow = (i) => {
+      lbIndex = (i + bilder.length) % bilder.length;
+      const b = bilder[lbIndex];
+      setZoom(false);
+      lbImg.src = b.src;
+      lbImg.alt = b.alt;
+      dlg.querySelector('.lb-count').textContent = bilder.length > 1 ? `${lbIndex + 1} / ${bilder.length}` : '';
+      dlg.querySelectorAll('.lb-thumb').forEach((t, n) => { t.classList.toggle('is-active', n === lbIndex); t.setAttribute('aria-current', n === lbIndex ? 'true' : 'false'); });
+      // Förladda grannarna så bläddringen går direkt
+      [lbIndex + 1, lbIndex - 1].forEach((n) => { const im = new Image(); im.src = bilder[(n + bilder.length) % bilder.length].src; });
+    };
+    const lbOpen = (i) => {
+      lastFocus = document.activeElement;
+      lbShow(i);
+      dlg.showModal();
+      document.documentElement.classList.add('lb-open');
+    };
+    const lbClose = () => { dlg.close(); };
+    dlg.addEventListener('close', () => {
+      document.documentElement.classList.remove('lb-open');
+      setZoom(false);
+      showPd(lbIndex);
+      lastFocus?.focus?.();
+    });
+
+    pdMain.style.cursor = 'zoom-in';
+    pdMain.addEventListener('click', () => lbOpen(pdIndex));
+    dlg.querySelector('.lb-close').addEventListener('click', lbClose);
+    dlg.querySelector('.lb-prev')?.addEventListener('click', () => lbShow(lbIndex - 1));
+    dlg.querySelector('.lb-next')?.addEventListener('click', () => lbShow(lbIndex + 1));
+    dlg.querySelectorAll('.lb-thumb').forEach((t) => t.addEventListener('click', () => lbShow(Number(t.dataset.i))));
+    // Klick på tom yta stänger; klick på bilden zoomar
+    stage.addEventListener('click', (e) => {
+      if (e.target === lbImg) {
+        const r = lbImg.getBoundingClientRect();
+        setZoom(!zoomed, ((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100);
+      } else if (e.target === stage || e.target === track) lbClose();
+    });
+    // Inzoomad: bilden följer muspekaren
+    lbImg.addEventListener('mousemove', (e) => {
+      if (!zoomed) return;
+      const r = lbImg.getBoundingClientRect();
+      lbImg.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`;
+    });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); lbShow(lbIndex - 1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); lbShow(lbIndex + 1); }
+      else if (e.key === 'Home') { e.preventDefault(); lbShow(0); }
+      else if (e.key === 'End') { e.preventDefault(); lbShow(bilder.length - 1); }
+    });
+
+    // Svep: bilden följer fingret, släpp förbi tröskeln (eller snabbt) för att byta
+    let sx = null, st = 0, dx = 0;
+    stage.addEventListener('touchstart', (e) => {
+      if (zoomed || e.touches.length > 1) return;
+      sx = e.touches[0].clientX; st = performance.now(); dx = 0;
+      track.style.transition = 'none';
+    }, { passive: true });
+    stage.addEventListener('touchmove', (e) => {
+      if (sx === null) return;
+      dx = e.touches[0].clientX - sx;
+      if (bilder.length < 2) dx *= 0.3;
+      track.style.transform = `translateX(${dx}px)`;
+    }, { passive: true });
+    stage.addEventListener('touchend', () => {
+      if (sx === null) return;
+      const v = Math.abs(dx) / Math.max(1, performance.now() - st);
+      const go = bilder.length > 1 && (Math.abs(dx) > stage.clientWidth * 0.2 || (v > 0.5 && Math.abs(dx) > 30));
+      track.style.transition = 'transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1)';
+      if (go) {
+        const dir = dx < 0 ? 1 : -1;
+        track.style.transform = `translateX(${-dir * stage.clientWidth}px)`;
+        setTimeout(() => {
+          track.style.transition = 'none';
+          lbShow(lbIndex + dir);
+          track.style.transform = `translateX(${dir * stage.clientWidth * 0.25}px)`;
+          requestAnimationFrame(() => { track.style.transition = 'transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1)'; track.style.transform = ''; });
+        }, 200);
+      } else {
+        track.style.transform = '';
+      }
+      sx = null;
+    });
+    // Dubbeltryck zoomar på mobil
+    let lastTap = 0;
+    lbImg.addEventListener('touchend', (e) => {
+      const now = Date.now();
+      if (now - lastTap < 300) {
+        const t = e.changedTouches[0]; const r = lbImg.getBoundingClientRect();
+        setZoom(!zoomed, ((t.clientX - r.left) / r.width) * 100, ((t.clientY - r.top) / r.height) * 100);
+        e.preventDefault();
+      }
+      lastTap = now;
     });
   }
 
