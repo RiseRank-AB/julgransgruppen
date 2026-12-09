@@ -1248,3 +1248,26 @@ html.lb-open { overflow: hidden; }
   .products-sizes .pi-normal .pi-main { padding: 60px 0 14px; }
   .products-sizes .pi-stor .pi-main { padding: 14px 0 8px; }
 }
+
+/* "Så enkelt är det" utan rutor: numrerad tidslinje med en tunn linje mellan stegen */
+.steps-line { position: relative; gap: 40px; }
+.steps-line::before { content: ""; position: absolute; top: 22px; left: 22px; right: calc(33.33% - 22px); height: 1px; background: var(--line-light); }
+.steps-line li { position: relative; padding: 0; background: none; border: 0; }
+.section-cream .steps-line .big-num { position: relative; z-index: 1; background: var(--cream-bg); margin-bottom: 20px; }
+.steps-line li:first-child .big-num { background: var(--red-bright); border-color: var(--red-bright); color: #FFFFFF; }
+.steps-line h3 { font-size: 22px; }
+.steps-line p { max-width: 26em; }
+@media (max-width: 1000px) {
+  .steps-line { gap: 28px; }
+  .steps-line::before { top: 22px; bottom: 22px; left: 22px; right: auto; width: 1px; height: auto; }
+  .steps-line li { display: grid; grid-template-columns: 44px 1fr; column-gap: 18px; }
+  .steps-line li .big-num { grid-row: span 2; margin-bottom: 0; }
+  .steps-line h3 { padding-top: 10px; margin-bottom: 4px; }
+}
+/* Bilden i "Julgran för företag": lika hög som texten, rundad i alla hörn */
+.split-photo-light { align-items: stretch; }
+.split-photo-light .split-photo-img { min-height: 480px; border-radius: 20px; }
+.split-photo-light .split-photo-img img { height: 100%; }
+.split-photo-light .split-photo-body { align-self: center; }
+.section-cream .steps-line li { background: none; border: 0; padding: 0; border-radius: 0; }
+.cmp-btn { gap: 5px; }
