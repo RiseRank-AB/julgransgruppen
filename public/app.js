@@ -7,6 +7,10 @@
     toggle.setAttribute('aria-expanded', String(open));
   });
 
+  // Ringknappen nere till höger: dyker upp en och en halv sekund efter att sidan laddat
+  const fab = document.getElementById('callFab');
+  if (fab) setTimeout(() => fab.classList.add('is-in'), 1500);
+
   const form = document.getElementById('form');
   if (!form) return;
 
