@@ -1198,3 +1198,6 @@ html.lb-open { overflow: hidden; }
 .hero-content > .hero-actions { animation: none !important; }
 .btn-glass { background: rgba(246, 241, 230, 0.14); border-color: rgba(246, 241, 230, 0.3); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); }
 .btn-glass:hover { background: rgba(246, 241, 230, 0.22); }
+
+/* Ingen ringknapp i varukorgen på mobil (där finns redan kassans knappar) */
+@media (max-width: 820px) { .page-form .call-fab { display: none; } }
