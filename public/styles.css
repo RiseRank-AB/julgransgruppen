@@ -1193,11 +1193,12 @@ html.lb-open { overflow: hidden; }
 .pd-sticky-info span { color: var(--ink); font-size: 15px; }
 .pd-sticky-info small { color: var(--ink-3); }
 
-/* "Se storlekarna" har frostad blur. Blur kan inte ritas i ett element som tonar in med opacity,
-   så knappraden står still från start (resten av heron tonar fortfarande in). */
+/* "Se storlekarna": vit ram, 3 % vit fyllning och lätt blur. Blur kan inte ritas i ett element
+   som tonar in med opacity, så knappraden står still från start (resten av heron tonar in). */
 .hero-content > .hero-actions { animation: none !important; }
-.btn-glass { background: rgba(246, 241, 230, 0.14); border-color: rgba(246, 241, 230, 0.3); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); }
-.btn-glass:hover { background: rgba(246, 241, 230, 0.22); }
+.btn-glass { background: rgba(255, 255, 255, 0.03); border: 1px solid #FFFFFF; color: #FFFFFF; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: background-color var(--fast) var(--ease), transform 100ms var(--ease); }
+.btn-glass:hover { background: rgba(255, 255, 255, 0.1); }
+.btn-glass:active { transform: scale(0.97); }
 
 /* Ingen ringknapp i varukorgen på mobil (där finns redan kassans knappar) */
 @media (max-width: 820px) { .page-form .call-fab { display: none; } }
