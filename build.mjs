@@ -58,7 +58,7 @@ async function rewriteImages(html, root) {
 
 const ORG_ID = SITE + '/#org';
 const CRUMBS = {
-  'storlekar/': 'Storlekar', 'sa-funkar-det/': 'Så funkar det', 'leverans/': 'Leverans',
+  'storlekar/': 'Storlekar', 'kungsgran/': 'Kungsgran', 'sa-funkar-det/': 'Så funkar det', 'leverans/': 'Leverans',
   'vanliga-fragor/': 'Frågor och svar', 'kontakt/': 'Kontakt', 'forfragan/': 'Förfråga julgran',
 };
 const KOMMUNER = ['Botkyrka','Danderyd','Ekerö','Haninge','Huddinge','Järfälla','Lidingö','Nacka','Norrtälje','Nykvarn','Nynäshamn','Salem','Sigtuna','Sollentuna','Solna','Stockholm','Sundbyberg','Södertälje','Tyresö','Täby','Upplands-Bro','Upplands Väsby','Vallentuna','Vaxholm','Värmdö','Österåker'];
@@ -104,7 +104,7 @@ function jsonLd(slug, body) {
       },
     });
   }
-  if (slug === 'vanliga-fragor/') {
+  if (slug === 'vanliga-fragor/' || slug === 'kungsgran/') {
     const qa = [...body.matchAll(/<summary>([\s\S]*?)<\/summary>\s*<p>([\s\S]*?)<\/p>/g)];
     graph.push({ '@type': 'FAQPage', mainEntity: qa.map(([, q, a]) => ({ '@type': 'Question', name: text(q), acceptedAnswer: { '@type': 'Answer', text: text(a) } })) });
   }
@@ -154,7 +154,7 @@ export async function build() {
   }
   const today = new Date().toISOString().slice(0, 10);
   // Startsidan först, sedan i menyordning
-  const ORDER = ['', 'storlekar/', 'sa-funkar-det/', 'leverans/', 'vanliga-fragor/', 'kontakt/', 'forfragan/'];
+  const ORDER = ['', 'storlekar/', 'kungsgran/', 'sa-funkar-det/', 'leverans/', 'vanliga-fragor/', 'kontakt/', 'forfragan/'];
   urls.sort((a, b) => ORDER.indexOf(a.slice(SITE.length + 1)) - ORDER.indexOf(b.slice(SITE.length + 1)));
   await writeFile(join(dist, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);

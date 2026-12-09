@@ -161,6 +161,17 @@ h2 { font-size: clamp(32px, 3.4vw, 46px); line-height: 1.1; letter-spacing: -0.0
 .section-cream .section-head p { color: var(--ink-3); }
 
 /* Löftet: levererar, installerar, pyntar, hämtar */
+/* Granbarr med ljusslinga bakom "Vi sköter allt": mörkt mot texten, levande mot bilden */
+.section-lights { position: relative; isolation: isolate; overflow: hidden; }
+.section-lights::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--forest-950) image-set(url("/img/barr-ljus-1600.webp") type("image/webp"), url("/img/barr-ljus.jpg") type("image/jpeg")) center / cover no-repeat; }
+.section-lights::after { content: ""; position: absolute; inset: 0; z-index: -1; background:
+  linear-gradient(90deg, rgba(14, 28, 21, 0.9) 0%, rgba(14, 28, 21, 0.78) 40%, rgba(14, 28, 21, 0.25) 75%, rgba(14, 28, 21, 0.4) 100%),
+  linear-gradient(180deg, rgba(14, 28, 21, 0.55) 0%, rgba(14, 28, 21, 0) 22%, rgba(14, 28, 21, 0) 78%, rgba(14, 28, 21, 0.65) 100%); }
+.section-lights .promise-ico { box-shadow: 0 0 0 4px rgba(14, 28, 21, 0.9), 0 0 0 5px rgba(178, 58, 46, 0.5); }
+@media (max-width: 1000px) {
+  .section-lights::before { background-image: image-set(url("/img/barr-ljus-1024.webp") type("image/webp"), url("/img/barr-ljus.jpg") type("image/jpeg")); }
+  .section-lights::after { background: rgba(14, 28, 21, 0.82); }
+}
 .promise { display: grid; grid-template-columns: 1.15fr 1fr; gap: 80px; align-items: center; }
 .promise h2 { font-size: clamp(34px, 3.6vw, 50px); line-height: 1.08; text-wrap: balance; }
 .promise-lead { margin: 20px 0 0; font-size: 18px; color: var(--text-2); max-width: 34em; }
@@ -573,3 +584,12 @@ input:focus, textarea:focus { outline: none; background: #FFFFFF; border-color: 
 .areas-detail h3 { font: 400 22px/1.2 var(--serif); margin: 0 0 6px; }
 .areas-detail p { margin: 0; color: var(--text-2); }
 p a, dd a, .lead a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.ktable-wrap { overflow-x: auto; }
+.ktable { width: 100%; border-collapse: collapse; background: #FFFFFF; border: 1px solid var(--line-light); border-radius: 16px; overflow: hidden; font-size: 16px; }
+.ktable th, .ktable td { padding: 16px 20px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line-light); }
+.ktable tr:last-child th, .ktable tr:last-child td { border-bottom: 0; }
+.ktable thead th { font: 400 22px/1.2 var(--serif); color: var(--ink); background: var(--cream-2); }
+.ktable tbody th { font-weight: 500; color: var(--ink-2); width: 9em; }
+.ktable td:nth-child(2) { color: var(--ink); font-weight: 500; }
+.ktable td:nth-child(3) { color: var(--ink-3); }
+@media (max-width: 600px) { .ktable { font-size: 14px; } .ktable th, .ktable td { padding: 12px 10px; } .ktable tbody th { width: auto; } }
