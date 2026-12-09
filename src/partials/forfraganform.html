@@ -60,7 +60,10 @@
         </div>
         <div class="field">
           <label for="adress">Leveransadress</label>
-          <input id="adress" name="adress" autocomplete="street-address" required>
+          <div class="ac">
+            <input id="adress" name="adress" autocomplete="street-address" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="adressList">
+            <ul class="ac-list" id="adressList" role="listbox" aria-label="Adressförslag" hidden></ul>
+          </div>
         </div>
         <div class="row row-zip">
           <div class="field">
@@ -113,5 +116,6 @@
         <p class="co-help">Frågor? Ring <a href="tel:+46707950997">+46 70 795 09 97</a> eller mejla <a href="mailto:info@julgransgruppen.se">info@julgransgruppen.se</a></p>
       </aside>
     </div>
+    <div class="kvitto" id="kvitto" hidden tabindex="-1"></div>
   </div>
 </section>

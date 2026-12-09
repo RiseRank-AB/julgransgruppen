@@ -321,6 +321,68 @@
   listeners.push(renderCart);
   renderCart();
 
+  // Adressförslag (Google Places via /api/adress): fyller gata, postnummer och ort
+  const adr = form.adress;
+  const list = document.getElementById('adressList');
+  if (adr && list) {
+    const ny = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+    let tok = ny(), timer, items = [], active = -1, avstangd = false, senast = '';
+    adr.setAttribute('autocomplete', 'off');
+    const stang = () => { list.hidden = true; adr.setAttribute('aria-expanded', 'false'); active = -1; adr.removeAttribute('aria-activedescendant'); };
+    const markera = (i) => {
+      active = i;
+      [...list.children].forEach((li, n) => li.setAttribute('aria-selected', String(n === i)));
+      if (i >= 0) adr.setAttribute('aria-activedescendant', `adr-${i}`); else adr.removeAttribute('aria-activedescendant');
+    };
+    const visa = () => {
+      list.innerHTML = items.map((f, i) => `<li id="adr-${i}" role="option" aria-selected="false" data-i="${i}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span><strong></strong><small></small></span></li>`).join('');
+      [...list.children].forEach((li, i) => { li.querySelector('strong').textContent = items[i].text; li.querySelector('small').textContent = items[i].sub; });
+      list.hidden = !items.length;
+      adr.setAttribute('aria-expanded', String(!!items.length));
+      markera(-1);
+    };
+    const valj = async (i) => {
+      const f = items[i]; if (!f) return;
+      stang();
+      adr.value = f.text;
+      try {
+        const d = await (await fetch(`/api/adress/?id=${encodeURIComponent(f.id)}&s=${tok}`)).json();
+        if (d.ok) {
+          if (d.gata) adr.value = d.gata;
+          if (d.postnummer) form.postnummer.value = d.postnummer;
+          if (d.ort) form.ort.value = d.ort;
+          [adr, form.postnummer, form.ort].forEach((el) => el.dispatchEvent(new Event('input', { bubbles: true })));
+        }
+      } catch {}
+      tok = ny();
+      (form.postnummer.value ? form.meddelande : form.postnummer)?.focus();
+    };
+    adr.addEventListener('input', () => {
+      clearTimeout(timer);
+      const q = adr.value.trim();
+      if (avstangd || q.length < 3 || q === senast) { if (q.length < 3) stang(); return; }
+      timer = setTimeout(async () => {
+        senast = q;
+        try {
+          const r = await fetch(`/api/adress/?q=${encodeURIComponent(q)}&s=${tok}`);
+          const d = await r.json();
+          if (!r.ok || !d.ok) { avstangd = true; adr.setAttribute('autocomplete', 'street-address'); stang(); return; }
+          if (adr.value.trim() !== q) return;
+          items = d.forslag || []; visa();
+        } catch { stang(); }
+      }, 220);
+    });
+    adr.addEventListener('keydown', (e) => {
+      if (list.hidden) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); markera(Math.min(items.length - 1, active + 1)); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); markera(Math.max(-1, active - 1)); }
+      else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); valj(active); }
+      else if (e.key === 'Escape') { stang(); }
+    });
+    list.addEventListener('mousedown', (e) => { const li = e.target.closest('li'); if (li) { e.preventDefault(); valj(Number(li.dataset.i)); } });
+    adr.addEventListener('blur', () => setTimeout(stang, 120));
+  }
+
   // Kortbetalning via Stripe: visas bara när den är aktiverad på servern
   const payField = document.getElementById('payField');
   const payMode = () => (payField && !payField.hidden && form.querySelector('input[name="betalning"]:checked')?.value) || 'faktura';
@@ -340,20 +402,83 @@
 
   // Tillbaka från Stripe
   const qs = new URLSearchParams(location.search);
-  const visaKlar = (epost, betald) => {
-    document.getElementById('cart').hidden = true;
-    form.hidden = true;
-    const done = document.getElementById('done');
-    done.querySelector('.form-done-title').textContent = betald ? 'Tack, betalningen är klar' : 'Tack, vi har tagit emot er beställning';
-    document.getElementById('doneEmail').textContent = epost;
-    done.hidden = false;
+  // ---------- Tackvy efter beställning: ordersammanställning, leverans och nästa steg ----------
+  const escH = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const krD = (n) => n.toLocaleString('sv-SE', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' kr';
+  const ICO = {
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    pin: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+    card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+    doc: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v5h6M8 13h8M8 17h5"/>',
+    mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+    truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+    recycle: '<path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3"/><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 9.633 4.096 1.098 1.097-4.096"/>',
   };
+  const ico = (n) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]}</svg>`;
+  const visaKvitto = (o) => {
+    const box = document.getElementById('kvitto');
+    if (!box) return;
+    const rader = (o.rader || []).filter((r) => r.antal > 0);
+    const sub = rader.reduce((a, r) => a + PRODUKTER[r.storlek].pris * r.antal, 0);
+    const moms = sub * 0.25;
+    const dag = o.datum ? new Date(o.datum + 'T12:00').toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
+    const betald = o.betalning === 'kort';
+    const fornamn = String(o.namn || '').trim().split(/\s+/)[0];
+    box.innerHTML = `
+      <div class="kv-head">
+        <span class="kv-check">${ico('check')}</span>
+        <p class="kv-nr">Order ${escH(o.ordernr)}</p>
+        <h1 class="kv-title">${fornamn ? `Tack, ${escH(fornamn)}.` : 'Tack.'} ${betald ? 'Betalningen är klar.' : 'Vi har tagit emot er beställning.'}</h1>
+        <p class="kv-lead">En bekräftelse är skickad till <strong>${escH(o.epost)}</strong>. Vi hör av oss och bekräftar leveransen.</p>
+      </div>
+      <div class="kv-grid">
+        <div class="kv-main">
+          <section class="kv-card kv-delivery">
+            <h2>Leverans</h2>
+            <div class="kv-when">${ico('cal')}<div><strong>${escH(dag.charAt(0).toUpperCase() + dag.slice(1))}</strong><span>${escH(o.tid || '')}</span></div></div>
+            <dl class="kv-facts">
+              <div><dt>${ico('pin')}Adress</dt><dd>${escH(o.foretag)}<br>${escH(o.adress)}<br>${escH(o.postnummer)} ${escH(o.ort)}</dd></div>
+              <div><dt>${ico(betald ? 'card' : 'doc')}Betalning</dt><dd>${betald ? 'Kort, betald. Kvitto kommer från Stripe.' : 'Faktura till företaget'}</dd></div>
+            </dl>
+          </section>
+          <section class="kv-card">
+            <h2>Så går det vidare</h2>
+            <ol class="kv-steps">
+              <li class="is-done"><span>${ico('check')}</span><div><strong>Beställningen är mottagen</strong><p>Bekräftelsen ligger i er inkorg.</p></div></li>
+              <li><span>${ico('mail')}</span><div><strong>Vi bekräftar leveransen</strong><p>Vi hör av oss och bekräftar dag och tid.</p></div></li>
+              <li><span>${ico('truck')}</span><div><strong>${escH(dag ? dag.charAt(0).toUpperCase() + dag.slice(1) : 'Leveransdagen')}${o.tid ? ', ' + escH(String(o.tid).replace(/^\S+\s/, '')) : ''}</strong><p>Vi bär in granen, sätter den i fot och pyntar den på plats.</p></div></li>
+              <li><span>${ico('recycle')}</span><div><strong>Veckan efter trettondagen</strong><p>Vi tar ner pyntet, som ni behåller, och tar med granen till återvinning.</p></div></li>
+            </ol>
+          </section>
+        </div>
+        <aside class="kv-card kv-sum">
+          <h2>Ordersammanställning</h2>
+          <ul class="kv-lines">${rader.map((r) => `<li><img src="${PRODUKTER[r.storlek].bild}" alt=""><div><strong>${PRODUKTER[r.storlek].namn}</strong><span>${PRODUKTER[r.storlek].hojd} · ${r.antal} st</span></div><span>${krD(PRODUKTER[r.storlek].pris * r.antal)}</span></li>`).join('')}</ul>
+          <dl class="co-totals">
+            <div><dt>Delsumma <small>exkl. moms</small></dt><dd>${krD(sub)}</dd></div>
+            <div><dt>Leverans, pyntning och hämtning</dt><dd class="co-incl">Ingår</dd></div>
+            <div><dt>Moms 25 %</dt><dd>${krD(moms)}</dd></div>
+            <div class="co-total"><dt>${betald ? 'Betalt' : 'Totalt'} <small>inkl. moms</small></dt><dd>${krD(sub + moms)}</dd></div>
+          </dl>
+          <p class="kv-note">Avboka kostnadsfritt fram till dagen före leverans. Frågor? Ring <a href="tel:+46707950997">+46 70 795 09 97</a> eller svara på bekräftelsemejlet.</p>
+        </aside>
+      </div>
+      <div class="kv-actions"><a class="btn btn-primary btn-lg" href="/">Till startsidan</a><button type="button" class="btn btn-outline btn-lg" onclick="window.print()">Skriv ut</button></div>`;
+    document.querySelector('.checkout .co-head').hidden = true;
+    document.querySelector('.checkout .co-grid').hidden = true;
+    box.hidden = false;
+    window.scrollTo({ top: 0 });
+    box.focus({ preventScroll: true });
+    document.title = 'Tack för er beställning | Julgransgruppen';
+  };
+
   if (qs.get('betald')) {
     const id = qs.get('betald');
     fetch('/api/betala-klar/?id=' + encodeURIComponent(id)).then((r) => r.json()).then((d) => {
       if (!d.ok || !d.paid) { status.textContent = 'Vi kunde inte bekräfta betalningen. Ring oss på +46 70 795 09 97 så hjälper vi er.'; status.classList.add('error'); return; }
       cart = { Normal: 0, Stor: 0 }; saveCart();
-      visaKlar(d.epost, true);
+      visaKvitto({ ...d, betalning: 'kort', ordernr: 'JG-' + id.slice(-8).toUpperCase() });
       // Spårning en gång per betalning (exkl. moms, samma som fakturaflödet)
       if (!sessionStorage.getItem('jg-spar-' + id)) {
         sessionStorage.setItem('jg-spar-' + id, '1');
@@ -527,14 +652,11 @@
           items: data.rader.map((r) => ({ item_id: r.storlek.toLowerCase(), item_name: 'Julgran ' + r.storlek, price: PRODUKTER[r.storlek].pris, quantity: r.antal })),
         },
       });
-      document.getElementById('cart').hidden = true;
+      const ordernr = 'JG-' + String(window.dataLayer[window.dataLayer.length - 1].transaction_id).slice(-8).toUpperCase();
+      const rader = data.rader.map((r) => ({ ...r }));
       cart = { Normal: 0, Stor: 0 };
       saveCart();
-      document.getElementById('doneEmail').textContent = data.epost;
-      form.hidden = true;
-      const done = document.getElementById('done');
-      done.hidden = false;
-      done.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      visaKvitto({ ...data, rader, betalning: 'faktura', ordernr });
     } catch {
       status.textContent = 'Det gick inte att skicka just nu. Försök igen om en stund.';
       status.classList.add('error');

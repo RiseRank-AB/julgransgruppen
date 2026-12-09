@@ -20,6 +20,11 @@ http.createServer(async (req, res) => {
     res.writeHead(out.status, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify(out.json));
   }
+  if (url.pathname === '/api/adress' || url.pathname === '/api/adress/') {
+    const m = await import('./api/adress.js');
+    const out = await m.handle(Object.fromEntries(url.searchParams)).catch(() => ({ status: 502, json: { ok: false } }));
+    res.writeHead(out.status, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify(out.json));
+  }
   // Kortbetalning (Stripe) lokalt: kräver STRIPE_SECRET_KEY (testnyckel) i miljön
   if (url.pathname === '/api/betala' || url.pathname === '/api/betala/') {
     const m = await import('./api/betala.js');
