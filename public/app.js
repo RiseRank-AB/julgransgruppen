@@ -357,8 +357,10 @@
       tok = ny();
       (form.postnummer.value ? form.meddelande : form.postnummer)?.focus();
     };
-    adr.addEventListener('input', () => {
+    adr.addEventListener('input', (e) => {
       clearTimeout(timer);
+      // Ifyllning från ett valt förslag (eller webbläsarens autofyll) ska inte öppna listan igen
+      if (!e.isTrusted || e.inputType === 'insertReplacementText' || !e.inputType) { stang(); return; }
       const q = adr.value.trim();
       if (avstangd || q.length < 3 || q === senast) { if (q.length < 3) stang(); return; }
       timer = setTimeout(async () => {
@@ -369,7 +371,7 @@
           // Fel: försök igen vid nästa tangent; först efter tre fel i rad lämnas fältet åt webbläsarens autofyll
           if (!r.ok || !d.ok) { senast = ''; if (++fel >= 3) { avstangd = true; adr.setAttribute('autocomplete', 'street-address'); } stang(); return; }
           fel = 0;
-          if (adr.value.trim() !== q) return;
+          if (adr.value.trim() !== q || document.activeElement !== adr) return;
           items = d.forslag || []; visa();
         } catch { stang(); }
       }, 220);
@@ -387,7 +389,8 @@
 
   // Kortbetalning via Stripe: visas bara när den är aktiverad på servern
   const payField = document.getElementById('payField');
-  const payMode = () => (payField && !payField.hidden && form.querySelector('input[name="betalning"]:checked')?.value) || 'faktura';
+  // Betalsättet ligger i sammanställningen, utanför <form> (kopplat med form="form"), så det söks i hela dokumentet
+  const payMode = () => (payField && !payField.hidden && document.querySelector('input[name="betalning"]:checked')?.value) || 'faktura';
   const submitLabel = () => (payMode() === 'kort' ? 'Gå till betalning' : 'Skicka beställning');
   const syncPay = () => { submit.textContent = submitLabel(); };
   // I testläge visas kortvalet bara för den som öppnat kassan med ?stripetest=1 (sparas i webbläsaren)
