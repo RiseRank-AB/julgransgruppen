@@ -43,20 +43,44 @@
     if (!cart[k]) { cart[k] = 1; saveCart(); }
   }
 
-  // Bekräftelse när något läggs i varukorgen
-  let toast;
+  // Bekräftelse när något läggs i varukorgen: växer fram ur varukorgsknappen i menyn
+  let toast, toastTimer;
+  const placeToast = (t) => {
+    const btn = document.querySelector('.nav-cart');
+    if (!btn) return;
+    const r = btn.getBoundingClientRect();
+    t.style.top = `${Math.round(r.bottom + 10)}px`;
+    t.style.right = `${Math.max(12, Math.round(window.innerWidth - r.right))}px`;
+    // Pilen pekar på varukorgsikonen
+    const tr = t.getBoundingClientRect();
+    t.style.setProperty('--arrow-x', `${Math.round(r.left + r.width / 2 - tr.left)}px`);
+  };
+  const closeToast = (t) => {
+    t.classList.remove('is-in');
+    t.classList.add('is-out');
+    setTimeout(() => t.remove(), 220);
+  };
   const showAdded = (k, n) => {
-    toast?.remove();
+    if (toast) toast.remove();
+    clearTimeout(toastTimer);
     toast = document.createElement('div');
     toast.className = 'cart-toast';
     toast.setAttribute('role', 'status');
-    toast.innerHTML = `<img src="${PRODUKTER[k].bild}" alt=""><div><p class="cart-toast-title">Tillagd i varukorgen</p><p>${n} × ${PRODUKTER[k].namn}, ${PRODUKTER[k].hojd}</p></div><div class="cart-toast-actions"><a class="btn btn-primary btn-sm" href="/varukorg/">Till varukorgen</a><button type="button" class="cart-toast-close">Fortsätt handla</button></div>`;
+    toast.innerHTML = `<span class="cart-toast-arrow" aria-hidden="true"></span><img src="${PRODUKTER[k].bild}" alt=""><div><p class="cart-toast-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Tillagd i varukorgen</p><p>${n} × ${PRODUKTER[k].namn}, ${PRODUKTER[k].hojd}</p></div><div class="cart-toast-actions"><a class="btn btn-primary btn-sm" href="/varukorg/">Till varukorgen</a><button type="button" class="cart-toast-close">Fortsätt handla</button></div>`;
     document.body.appendChild(toast);
-    requestAnimationFrame(() => toast.classList.add('is-in'));
+    placeToast(toast);
     const t = toast;
-    t.querySelector('.cart-toast-close').addEventListener('click', () => t.remove());
-    setTimeout(() => { t.classList.remove('is-in'); setTimeout(() => t.remove(), 300); }, 7000);
+    requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('is-in')));
+    // Varukorgsknappen "studsar" till när granen landar
+    const btn = document.querySelector('.nav-cart');
+    if (btn) { btn.classList.remove('bump'); void btn.offsetWidth; btn.classList.add('bump'); }
+    t.querySelector('.cart-toast-close').addEventListener('click', () => closeToast(t));
+    toastTimer = setTimeout(() => closeToast(t), 6000);
+    t.addEventListener('pointerenter', () => clearTimeout(toastTimer));
+    t.addEventListener('pointerleave', () => { toastTimer = setTimeout(() => closeToast(t), 3000); });
   };
+  window.addEventListener('scroll', () => { if (toast?.isConnected) placeToast(toast); }, { passive: true });
+  window.addEventListener('resize', () => { if (toast?.isConnected) placeToast(toast); });
 
   // Antalsväljare på produktsidan
   document.querySelectorAll('[data-qty]').forEach((st) => {
@@ -77,6 +101,21 @@
     showAdded(k, n);
   }));
 
+  // Mobil: fast köpfält längst ner på produktsidan (ersätter ringknappen där)
+  const buy = document.querySelector('.pd-buy');
+  if (buy) {
+    const addBtn = buy.querySelector('[data-add]');
+    const k = addBtn.dataset.add;
+    const bar = document.createElement('div');
+    bar.className = 'pd-sticky';
+    bar.innerHTML = `<div class="pd-sticky-info"><strong>${PRODUKTER[k].namn}</strong><span>${kr(PRODUKTER[k].pris)} <small>exkl. moms</small></span></div><button type="button" class="btn btn-primary">Lägg i varukorgen</button>`;
+    bar.querySelector('button').addEventListener('click', () => addBtn.click());
+    document.body.appendChild(bar);
+    // Alltid synligt på mobil (CSS visar det bara under 820 px)
+    document.body.classList.add('pd-sticky-on');
+    requestAnimationFrame(() => bar.classList.add('is-in'));
+  }
+
   // Storleksval på produktsidan: byter till den andra produktsidan på samma scrollhöjd
   document.querySelectorAll('input[name="pdsize"]').forEach((r) => r.addEventListener('change', () => {
     sessionStorage.setItem('jg-scroll', String(window.scrollY));
@@ -91,7 +130,7 @@
   let pdIndex = 0;
   // Byt bild direkt när den nya är färdigladdad, så inget halvladdat eller hoppande syns.
   let pdToken = 0;
-  const showPd = (i) => {
+  const showPd = (i, onSwap) => {
     if (!pdMain || !thumbs.length) return;
     const next = (i + thumbs.length) % thumbs.length;
     if (next === pdIndex && pdMain.dataset.ready) return;
@@ -113,11 +152,26 @@
       pdMain.alt = img.alt;
       pdMain.style.objectPosition = img.style.objectPosition || '';
       pdMain.parentElement.classList.toggle('pd-main-product', /normal-gran/.test(pre.src));
+      onSwap?.();
     };
     pre.decode().catch(() => {}).then(swap);
   };
   if (pdMain) pdMain.dataset.ready = '1';
   thumbs.forEach((t, i) => t.addEventListener('click', () => showPd(i)));
+  // Förladda och avkoda alla galleribilder i rätt storlek direkt, så bytet (svep, pil, miniatyr) sker utan väntan
+  const forladdade = [];
+  const forladda = () => thumbs.forEach((t) => {
+    const img = t.querySelector('img');
+    const pre = new Image();
+    pre.sizes = pdMain.sizes;
+    pre.srcset = img.getAttribute('srcset') || '';
+    pre.src = img.getAttribute('src');
+    pre.decode().catch(() => {});
+    forladdade.push(pre);
+  });
+  if (pdMain && thumbs.length > 1) {
+    if (document.readyState === 'complete') forladda(); else window.addEventListener('load', forladda, { once: true });
+  }
   if (pdMain && thumbs.length > 1) {
     const box = pdMain.parentElement;
     box.insertAdjacentHTML('beforeend', `<button type="button" class="pd-arrow pd-prev" aria-label="Föregående bild"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" class="pd-arrow pd-next" aria-label="Nästa bild"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><span class="pd-count" id="pdCount" aria-hidden="true">1 / ${thumbs.length}</span>`);
@@ -129,14 +183,43 @@
       e.preventDefault();
       showPd(pdIndex + (e.key === 'ArrowRight' ? 1 : -1));
     });
-    // Svep på mobil
-    let x0 = null;
-    box.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
-    box.addEventListener('touchend', (e) => {
-      if (x0 === null) return;
-      const dx = e.changedTouches[0].clientX - x0; x0 = null;
-      if (Math.abs(dx) > 40) showPd(pdIndex + (dx < 0 ? 1 : -1));
+    // Svep på mobil: bilden följer fingret och glider ut/in åt det håll man sveper
+    let sx = null, sy = 0, st = 0, dx = 0, horisontell = null, svepte = false;
+    const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+    const flytta = (x, ms) => { pdMain.style.transition = ms ? `transform ${ms}ms ${EASE}` : 'none'; pdMain.style.transform = x ? `translateX(${x}px)` : ''; };
+    box.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 1) return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = performance.now(); dx = 0; horisontell = null; svepte = false;
+    }, { passive: true });
+    box.addEventListener('touchmove', (e) => {
+      if (sx === null) return;
+      const x = e.touches[0].clientX - sx, y = e.touches[0].clientY - sy;
+      if (horisontell === null && Math.abs(x) + Math.abs(y) > 8) horisontell = Math.abs(x) > Math.abs(y);
+      if (!horisontell) return;
+      e.preventDefault();
+      dx = thumbs.length > 1 ? x : x * 0.3; // gummiband om det bara finns en bild
+      flytta(dx, 0);
+    }, { passive: false });
+    box.addEventListener('touchend', () => {
+      if (sx === null) return;
+      sx = null;
+      if (!horisontell) return;
+      svepte = Math.abs(dx) > 6;
+      const w = box.clientWidth;
+      const fart = Math.abs(dx) / Math.max(1, performance.now() - st);
+      const byt = thumbs.length > 1 && (Math.abs(dx) > w * 0.22 || (fart > 0.45 && Math.abs(dx) > 30));
+      if (!byt) { flytta(0, 260); return; }
+      const dir = dx < 0 ? 1 : -1;
+      flytta(-dir * w, 220);
+      setTimeout(() => {
+        showPd(pdIndex + dir, () => {
+          flytta(dir * w, 0);
+          requestAnimationFrame(() => requestAnimationFrame(() => flytta(0, 280)));
+        });
+      }, 200);
     });
+    // Ett svep ska inte öppna helskärmsvisaren
+    pdMain.addEventListener('click', (e) => { if (svepte) { e.stopImmediatePropagation(); svepte = false; } }, true);
   }
 
   // ---------- Bildvisare i helskärm (klicka på produktbilden) ----------
@@ -315,11 +398,27 @@
     document.getElementById('sumSub').textContent = kr(sub);
     document.getElementById('sumVat').textContent = (sub * 0.25).toLocaleString('sv-SE', { minimumFractionDigits: sub % 4 ? 2 : 0, maximumFractionDigits: 2 }) + ' kr';
     totalEl.textContent = (sub * 1.25).toLocaleString('sv-SE', { minimumFractionDigits: sub % 4 ? 2 : 0, maximumFractionDigits: 2 }) + ' kr';
+    const tm = document.getElementById('totalMobile'); if (tm) tm.textContent = totalEl.textContent;
     submit.disabled = cartCount() === 0;
     if (cartCount() > 0) document.getElementById('cart').classList.remove('invalid');
   };
   listeners.push(renderCart);
   renderCart();
+
+  // Mobil: sammanställningen visar "Gå till leverans"; betalsätt och skicka-knapp flyttas till slutet av formuläret
+  const mq = matchMedia('(max-width: 1000px)');
+  const mobilEnd = document.getElementById('coMobileEnd');
+  const placePay = () => {
+    const parts = [document.getElementById('payField'), document.getElementById('submit'), document.getElementById('status')].filter(Boolean);
+    if (mq.matches && mobilEnd) parts.forEach((el) => mobilEnd.appendChild(el));
+    else { const trust = document.querySelector('.co-sum .co-trust'); parts.forEach((el) => trust.before(el)); }
+  };
+  placePay();
+  mq.addEventListener('change', placePay);
+  document.querySelector('.co-next')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    document.getElementById('coStart').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  });
 
   // Adressförslag (Google Places via /api/adress): fyller gata, postnummer och ort
   const adr = form.adress;

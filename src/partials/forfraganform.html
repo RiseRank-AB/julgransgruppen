@@ -7,7 +7,7 @@
     <div class="co-grid">
       <div class="co-main">
         <form class="form" id="form" novalidate>
-        <h2 class="co-step"><span>1</span>Leverans</h2>
+        <h2 class="co-step" id="coStart"><span>1</span>Leverans</h2>
         <fieldset class="field">
           <legend>Leveransdag</legend>
           <div class="cal" id="cal">
@@ -79,6 +79,10 @@
           <label for="meddelande">Övrigt <span class="opt">valfritt</span></label>
           <textarea id="meddelande" name="meddelande" rows="3" placeholder="Portkod, våning, takhöjd eller var granen ska stå"></textarea>
         </div>
+        <div class="co-mobile-end" id="coMobileEnd">
+          <h2 class="co-step"><span>3</span>Betalning</h2>
+          <div class="co-mobile-total"><span>Totalt <small>inkl. moms</small></span><strong id="totalMobile">0 kr</strong></div>
+        </div>
         <input type="text" name="webbplats" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 
         </form>
@@ -101,6 +105,7 @@
           <div><dt>Moms 25 %</dt><dd id="sumVat">0 kr</dd></div>
           <div class="co-total"><dt>Totalt <small>inkl. moms</small></dt><dd id="total">0 kr</dd></div>
         </dl>
+        <a class="btn btn-primary btn-lg co-next" href="#coStart">Gå till leverans</a>
         <fieldset class="co-pay" id="payField" hidden>
           <legend>Betalning</legend>
           <label class="co-pay-opt"><input type="radio" name="betalning" value="kort" form="form" checked><span><strong>Kort</strong><small>Betala nu via Stripe</small></span></label>
