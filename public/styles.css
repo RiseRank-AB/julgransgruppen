@@ -1032,3 +1032,7 @@ html.lb-open { overflow: hidden; }
   .kv-card { box-shadow: none; }
   .kv-sum { position: static; }
 }
+
+/* Summor i kassan och tackvyn: Inter med tabellsiffror (Gloocks siffror blir för trånga i långa belopp) */
+.co-total dd { font: 600 26px/1 var(--sans); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.co-total dt { font-size: 16px; }
