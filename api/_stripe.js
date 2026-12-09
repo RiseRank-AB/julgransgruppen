@@ -15,13 +15,14 @@ function form(obj, prefix = '', out = new URLSearchParams()) {
   return out;
 }
 
-export async function stripe(method, path, params, idempotencyKey) {
+export async function stripe(method, path, params, idempotencyKey, version) {
   const res = await fetch(`https://api.stripe.com/v1/${path}`, {
     method,
     headers: {
       Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`,
       'Content-Type': 'application/x-www-form-urlencoded',
       ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
+      ...(version ? { 'Stripe-Version': version } : {}),
     },
     body: params ? form(params).toString() : undefined,
   });

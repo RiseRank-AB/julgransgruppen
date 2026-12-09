@@ -13,6 +13,8 @@ export async function handle(body, origin = SITE) {
   if (error) return { status: 400, json: { ok: false, error } };
 
   const taxRate = process.env.STRIPE_TAX_RATE;
+  const dag = new Date(f.datum + 'T12:00:00Z').toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Stockholm' });
+  const leveransText = `${dag}, ${String(f.tid).replace(/^\S+\s/, 'kl. ')}`;
   const line_items = Object.fromEntries(f.rader.map((r, i) => [i, {
     quantity: r.antal,
     price_data: {
@@ -21,7 +23,8 @@ export async function handle(body, origin = SITE) {
       unit_amount: taxRate ? PRODUKTER[r.storlek].pris * 100 : PRODUKTER[r.storlek].pris * 125,
       product_data: {
         name: `Julgran ${r.storlek}, svensk kungsgran ${PRODUKTER[r.storlek].hojd}`,
-        description: 'Leverans, uppsättning, pyntning, nedpyntning och återvinning ingår',
+        description: `Leverans ${leveransText}. Inbärning, uppsättning, pyntning, nedpyntning och återvinning ingår.`,
+        images: { 0: `${SITE}/img/${r.storlek === 'Stor' ? 'stor-kontor' : 'kontor-normal'}-1024.webp`.replace('-1024.webp', '.jpg') },
       },
     },
     ...(taxRate ? { tax_rates: { 0: taxRate } } : {}),
@@ -43,9 +46,18 @@ export async function handle(body, origin = SITE) {
     cancel_url: `${origin}/varukorg/?avbruten=1`,
     invoice_creation: { enabled: true, invoice_data: { description: `Julgran till ${f.foretag || f.namn}, leverans ${f.datum} ${f.tid}`, metadata: { foretag: f.foretag } } },
     tax_id_collection: { enabled: true },
+    // Betalsidan i sajtens färger: ljus bakgrund, julröd knapp, granen som ikon. WeChat Pay passar inte svenska företag.
+    branding_settings: {
+      display_name: 'Julgransgruppen', background_color: '#F7F7F5', button_color: '#B23A2E',
+      border_style: 'rounded', font_family: 'inter', icon: { type: 'url', url: `${SITE}/stripe-ikon.png` },
+    },
+    excluded_payment_method_types: { 0: 'wechat_pay' },
+    custom_text: {
+      submit: { message: `Leverans till ${f.adress}, ${f.postnummer} ${f.ort}. Vi bekräftar via mejl. Avboka kostnadsfritt fram till dagen före leverans.`.slice(0, 1200) },
+    },
     metadata: meta,
     payment_intent_data: { description: `Julgransgruppen: ${f.kort}, ${f.foretag || f.namn}`, metadata: meta },
-  }, nyckel);
+  }, nyckel, '2025-11-17.clover');
   return { status: 200, json: { ok: true, url: session.url } };
 }
 
