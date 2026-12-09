@@ -326,7 +326,7 @@
   const list = document.getElementById('adressList');
   if (adr && list) {
     const ny = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
-    let tok = ny(), timer, items = [], active = -1, avstangd = false, senast = '';
+    let tok = ny(), timer, items = [], active = -1, avstangd = false, senast = '', fel = 0;
     adr.setAttribute('autocomplete', 'off');
     const stang = () => { list.hidden = true; adr.setAttribute('aria-expanded', 'false'); active = -1; adr.removeAttribute('aria-activedescendant'); };
     const markera = (i) => {
@@ -366,7 +366,9 @@
         try {
           const r = await fetch(`/api/adress/?q=${encodeURIComponent(q)}&s=${tok}`);
           const d = await r.json();
-          if (!r.ok || !d.ok) { avstangd = true; adr.setAttribute('autocomplete', 'street-address'); stang(); return; }
+          // Fel: försök igen vid nästa tangent; först efter tre fel i rad lämnas fältet åt webbläsarens autofyll
+          if (!r.ok || !d.ok) { senast = ''; if (++fel >= 3) { avstangd = true; adr.setAttribute('autocomplete', 'street-address'); } stang(); return; }
+          fel = 0;
           if (adr.value.trim() !== q) return;
           items = d.forslag || []; visa();
         } catch { stang(); }
