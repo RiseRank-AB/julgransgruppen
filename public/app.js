@@ -476,6 +476,13 @@
     if (payMode() === 'kort') {
       submit.textContent = 'Öppnar betalningen…';
       try {
+        // Ett id per beställningsförsök: samma uppgifter ger samma Stripe-session
+        const sig = JSON.stringify(data);
+        if (sessionStorage.getItem('jg-order-sig') !== sig) {
+          sessionStorage.setItem('jg-order-sig', sig);
+          sessionStorage.setItem('jg-order-id', Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10));
+        }
+        data.order_id = sessionStorage.getItem('jg-order-id');
         const res = await fetch('/api/betala/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
         const d = await res.json();
         if (!res.ok || !d.url) throw new Error(d.error || String(res.status));

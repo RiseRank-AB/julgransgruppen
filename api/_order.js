@@ -12,6 +12,10 @@ export async function finalizeSession(id) {
   const f = clean({ ...m, rader });
   f.pris = f.rader.reduce((a, x) => a + x.pris, 0);
   f.betalning = 'Kort, betald';
+  // Beloppskontroll: betalt belopp ska motsvara granarna inkl. 25 % moms
+  if (s.amount_total !== f.pris * 125) {
+    f.meddelande = `OBS: betalt belopp ${(s.amount_total / 100).toLocaleString('sv-SE')} kr stämmer inte med beställningen (${(f.pris * 1.25).toLocaleString('sv-SE')} kr inkl. moms). Kontrollera i Stripe.\n` + (f.meddelande || '');
+  }
   const pi = s.payment_intent;
   const out = { paid: true, total: s.amount_total / 100, pris: f.pris, rader: f.rader, epost: f.epost, datum: f.datum, tid: f.tid };
   if (pi?.metadata?.mejlat === '1') return out;

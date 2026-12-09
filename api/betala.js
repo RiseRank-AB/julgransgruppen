@@ -32,6 +32,8 @@ export async function handle(body, origin = SITE) {
     datum: f.datum, tid: f.tid, namn: f.namn, foretag: f.foretag, epost: f.epost, telefon: f.telefon,
     adress: f.adress, postnummer: f.postnummer, ort: f.ort, meddelande: f.meddelande.slice(0, 480),
   };
+  // Samma beställningsförsök (dubbelklick, nätverksomförsök) ger samma session
+  const nyckel = /^[a-z0-9-]{8,64}$/i.test(String(body?.order_id || '')) ? `jg-checkout-${body.order_id}` : undefined;
   const session = await stripe('POST', 'checkout/sessions', {
     mode: 'payment',
     locale: 'sv',
@@ -43,7 +45,7 @@ export async function handle(body, origin = SITE) {
     tax_id_collection: { enabled: true },
     metadata: meta,
     payment_intent_data: { description: `Julgransgruppen: ${f.kort}, ${f.foretag || f.namn}`, metadata: meta },
-  });
+  }, nyckel);
   return { status: 200, json: { ok: true, url: session.url } };
 }
 

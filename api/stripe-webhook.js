@@ -1,5 +1,5 @@
 // Stripe-webhook (checkout.session.completed): skickar beställningsmejlen när kortbetalningen är klar.
-// Lägg upp endpointen https://www.julgransgruppen.se/api/stripe-webhook i Stripe och spara
+// Lägg upp endpointen https://www.julgransgruppen.se/api/stripe-webhook/ (med snedstreck, annars 308) i Stripe och spara
 // signeringshemligheten som STRIPE_WEBHOOK_SECRET i Vercel.
 import { finalizeSession } from './_order.js';
 import { verifySignature } from './_stripe.js';
