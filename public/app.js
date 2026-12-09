@@ -85,17 +85,59 @@
   const sy = sessionStorage.getItem('jg-scroll');
   if (sy && document.querySelector('.pd')) { sessionStorage.removeItem('jg-scroll'); window.scrollTo(0, Number(sy)); }
 
-  // Bildgalleri på produktsidan
+  // Bildgalleri på produktsidan: miniatyrer, pilar på bilden och piltangenterna
   const pdMain = document.getElementById('pdMain');
-  document.querySelectorAll('.pd-thumb').forEach((t) => t.addEventListener('click', () => {
+  const thumbs = [...document.querySelectorAll('.pd-thumb')];
+  let pdIndex = 0;
+  // Byt bild direkt när den nya är färdigladdad, så inget halvladdat eller hoppande syns.
+  let pdToken = 0;
+  const showPd = (i) => {
+    if (!pdMain || !thumbs.length) return;
+    const next = (i + thumbs.length) % thumbs.length;
+    if (next === pdIndex && pdMain.dataset.ready) return;
+    pdIndex = next;
+    const t = thumbs[pdIndex];
     const img = t.querySelector('img');
-    pdMain.srcset = img.getAttribute('srcset') || '';
-    pdMain.src = img.getAttribute('src');
-    pdMain.alt = img.alt;
-    pdMain.style.objectPosition = img.style.objectPosition || '';
-    pdMain.parentElement.classList.toggle('pd-main-product', /normal-gran/.test(img.getAttribute('src')));
-    document.querySelectorAll('.pd-thumb').forEach((x) => { x.classList.toggle('is-active', x === t); x.setAttribute('aria-pressed', String(x === t)); });
-  }));
+    thumbs.forEach((x) => { x.classList.toggle('is-active', x === t); x.setAttribute('aria-pressed', String(x === t)); });
+    const count = document.getElementById('pdCount');
+    if (count) count.textContent = `${pdIndex + 1} / ${thumbs.length}`;
+    const token = ++pdToken;
+    const pre = new Image();
+    pre.sizes = pdMain.sizes;
+    pre.srcset = img.getAttribute('srcset') || '';
+    pre.src = img.getAttribute('src');
+    const swap = () => {
+      if (token !== pdToken) return;
+      pdMain.srcset = pre.srcset;
+      pdMain.src = pre.src;
+      pdMain.alt = img.alt;
+      pdMain.style.objectPosition = img.style.objectPosition || '';
+      pdMain.parentElement.classList.toggle('pd-main-product', /normal-gran/.test(pre.src));
+    };
+    pre.decode().catch(() => {}).then(swap);
+  };
+  if (pdMain) pdMain.dataset.ready = '1';
+  thumbs.forEach((t, i) => t.addEventListener('click', () => showPd(i)));
+  if (pdMain && thumbs.length > 1) {
+    const box = pdMain.parentElement;
+    box.insertAdjacentHTML('beforeend', `<button type="button" class="pd-arrow pd-prev" aria-label="Föregående bild"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" class="pd-arrow pd-next" aria-label="Nästa bild"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><span class="pd-count" id="pdCount" aria-hidden="true">1 / ${thumbs.length}</span>`);
+    box.querySelector('.pd-prev').addEventListener('click', () => showPd(pdIndex - 1));
+    box.querySelector('.pd-next').addEventListener('click', () => showPd(pdIndex + 1));
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      if (e.target.closest('input, textarea, select, [contenteditable]') || e.altKey || e.metaKey || e.ctrlKey) return;
+      e.preventDefault();
+      showPd(pdIndex + (e.key === 'ArrowRight' ? 1 : -1));
+    });
+    // Svep på mobil
+    let x0 = null;
+    box.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) showPd(pdIndex + (dx < 0 ? 1 : -1));
+    });
+  }
 
   const form = document.getElementById('form');
   if (!form) return;

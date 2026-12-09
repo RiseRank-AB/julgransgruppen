@@ -885,3 +885,15 @@ main > .section:not(.section-cream):not(.form-section) { background: var(--fores
 /* Produktbild på vit bakgrund i galleriet: visa hela granen */
 .pd-main-product { background: #FFFFFF; border: 1px solid var(--line-light); }
 .pd-main-product img { object-fit: contain; padding: 24px 0 12px; }
+
+/* Pilar och räknare i produktgalleriet */
+.pd-main { position: relative; }
+.pd-arrow { position: absolute; top: 50%; z-index: 1; width: 44px; height: 44px; margin-top: -22px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line-light); border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: var(--ink); cursor: pointer; box-shadow: 0 8px 20px -12px rgba(26, 31, 26, 0.4); transition: background-color var(--fast) var(--ease), transform 100ms var(--ease); }
+.pd-arrow:hover { background: #FFFFFF; }
+.pd-arrow:active { transform: scale(0.94); }
+.pd-arrow:focus-visible { outline: 2px solid var(--forest-700); outline-offset: 2px; }
+.pd-prev { left: 16px; }
+.pd-next { right: 16px; }
+.pd-arrow .ico { width: 20px; height: 20px; }
+.pd-count { position: absolute; right: 16px; bottom: 16px; padding: 6px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.92); font: 500 13px/1 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .pd-arrow { width: 40px; height: 40px; margin-top: -20px; } .pd-prev { left: 10px; } .pd-next { right: 10px; } }
