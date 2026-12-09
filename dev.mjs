@@ -23,6 +23,12 @@ http.createServer(async (req, res) => {
     res.writeHead(out.status, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify(out.json));
   }
+  if ((url.pathname === '/api/kontakt' || url.pathname === '/api/kontakt/') && req.method === 'POST') {
+    const m = await import('./api/kontakt.js');
+    let raw = ''; for await (const c of req) raw += c;
+    const out = await m.handle(JSON.parse(raw || '{}'));
+    res.writeHead(out.status, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify(out.json));
+  }
   if (url.pathname === '/api/adress' || url.pathname === '/api/adress/') {
     const m = await import('./api/adress.js');
     const out = await m.handle(Object.fromEntries(url.searchParams)).catch(() => ({ status: 502, json: { ok: false } }));

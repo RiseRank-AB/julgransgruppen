@@ -354,6 +354,36 @@
     });
   }
 
+  // Kontaktformuläret (kontaktsidan) skickas till /api/kontakt/
+  const kf = document.getElementById('kontaktForm');
+  if (kf) kf.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const st = kf.querySelector('.form-status');
+    const btn = kf.querySelector('button[type="submit"]');
+    const d = Object.fromEntries(new FormData(kf));
+    st.classList.remove('error');
+    const fel = [];
+    if (String(d.namn).trim().length < 2) fel.push(kf.namn);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(d.epost).trim())) fel.push(kf.epost);
+    if (String(d.meddelande).trim().length < 5) fel.push(kf.meddelande);
+    kf.querySelectorAll('.field').forEach((x) => x.classList.remove('invalid'));
+    if (fel.length) { fel.forEach((el) => el.closest('.field').classList.add('invalid')); st.textContent = 'Fyll i namn, e-post och meddelande.'; st.classList.add('error'); fel[0].focus(); return; }
+    btn.disabled = true; btn.textContent = 'Skickar…';
+    try {
+      const r = await fetch('/api/kontakt/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+      if (!r.ok) throw new Error(String(r.status));
+      kf.hidden = true;
+      const done = kf.parentElement.querySelector('.kt-done');
+      done.querySelector('.kt-done-mail').textContent = d.epost;
+      done.hidden = false;
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: 'contact_form_submit' });
+    } catch {
+      st.textContent = 'Det gick inte att skicka just nu. Ring oss på +46 70 795 09 97 eller mejla info@julgransgruppen.se.';
+      st.classList.add('error');
+    } finally { btn.disabled = false; btn.textContent = 'Skicka meddelande'; }
+  });
+
   const form = document.getElementById('form');
   if (!form) return;
 

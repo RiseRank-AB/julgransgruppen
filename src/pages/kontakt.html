@@ -1,31 +1,51 @@
 <!--@meta {"title": "Kontakta Julgransgruppen – julgran till företag i Stockholm", "description": "Kontakta Julgransgruppen: ring +46 70 795 09 97 eller mejla info@julgransgruppen.se. Äkta julgran till företag och kontor i Stockholms län."}-->
 <section class="page-hero page-hero-short">
-  <img class="page-hero-bg" src="/img/kulor-bokeh.jpg" alt="" fetchpriority="high">
+  <img class="page-hero-bg" src="/img/gran-narbild.jpg" alt="" fetchpriority="high">
   <div class="hero-shade"></div>
   <div class="wrap page-hero-content">
     <p class="eyebrow">Kontakt</p>
     <h1>Kontakta Julgransgruppen</h1>
-    <p class="lead">Ring eller mejla om ni har frågor om granen, leveransen eller pyntet. Många svar finns redan under <a href="/vanliga-fragor/">Frågor och svar</a>.</p>
+    <p class="lead">Skriv, ring eller mejla om ni har frågor om granen, leveransen eller pyntet. Många svar finns redan under <a href="/vanliga-fragor/">Frågor och svar</a>.</p>
   </div>
 </section>
 
-<section class="section section-cream">
-  <div class="wrap">
-    <div class="contact-grid">
-      <a class="contact-card" href="tel:+46707950997">
-        <span class="tl-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg></span>
-        <span class="label">Telefon</span>
-        <strong>+46 70 795 09 97</strong>
-        <small>Ring oss direkt</small>
-      </a>
-      <a class="contact-card" href="mailto:info@julgransgruppen.se">
-        <span class="tl-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
-        <span class="label">E-post</span>
-        <strong>info@julgransgruppen.se</strong>
-        <small>Vi svarar så snart vi kan</small>
-      </a>
+<section class="section section-cream kt">
+  <div class="wrap kt-grid">
+    <div>
+      <h2>Skriv till oss</h2>
+      <p class="kt-lead">Frågor om granen, leveransen eller en större beställning? Skriv här så svarar vi via mejl. Tjänsten gäller bara företag i Stockholms län.</p>
+      <form class="kt-form" id="kontaktForm" novalidate>
+        <div class="row">
+          <div class="field"><label for="k-namn">Namn</label><input id="k-namn" name="namn" autocomplete="name" required></div>
+          <div class="field"><label for="k-foretag">Företag</label><input id="k-foretag" name="foretag" autocomplete="organization"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="k-epost">E-post</label><input id="k-epost" name="epost" type="email" autocomplete="email" required></div>
+          <div class="field"><label for="k-telefon">Telefon <span class="opt">valfritt</span></label><input id="k-telefon" name="telefon" type="tel" autocomplete="tel"></div>
+        </div>
+        <div class="field"><label for="k-meddelande">Meddelande</label><textarea id="k-meddelande" name="meddelande" rows="5" required placeholder="Till exempel antal granar, takhöjd eller önskad leveransdag"></textarea></div>
+        <input type="text" name="webbplats" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="kt-form-foot">
+          <button class="btn btn-primary btn-lg" type="submit">Skicka meddelande</button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+      <div class="kt-done" hidden><span class="kt-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><div><strong>Tack, vi har fått ert meddelande</strong><p>Vi svarar till <span class="kt-done-mail"></span> så snart vi kan.</p></div></div>
     </div>
-    <p class="contact-company">Julgransgruppen drivs av RiseRank AB (org.nr 559177-2875), samma företag som står bakom <a href="https://www.julbordsgruppen.se/">Julbordsgruppen</a>. Vi levererar äkta julgranar till företag i alla kommuner i Stockholms län, vardagar under kontorstid.</p>
+    <aside class="kt-faq">
+      <h2>Ring eller mejla</h2>
+      <div class="kt-list">
+        <a class="kt-row" href="tel:+46707950997"><span class="kt-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg></span><span class="kt-txt"><small>Telefon</small><strong>+46 70 795 09 97</strong><span>Ring oss direkt</span></span><svg class="ico kt-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+        <a class="kt-row" href="mailto:info@julgransgruppen.se"><span class="kt-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span><span class="kt-txt"><small>E-post</small><strong>info@julgransgruppen.se</strong><span>Vi svarar så snart vi kan</span></span><svg class="ico kt-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+        <a class="kt-row" href="/#valj"><span class="kt-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span><span class="kt-txt"><small>Beställ online</small><strong>Välj Normal eller Stor</strong><span>Kort eller faktura, avboka gratis dagen innan</span></span><svg class="ico kt-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+      </div>
+      <h2 class="kt-faq-h">Vanliga frågor</h2>
+      <div class="faq kt-faq-list"><details><summary>Hur beställer vi?</summary><p>Välj Normal eller Stor, lägg granen i varukorgen och välj leveransdag och tid. Ni betalar med kort eller mot faktura.</p></details><details><summary>När kommer granen?</summary><p>Inom 1–3 arbetsdagar eller ett senare datum ni väljer, vardagar förmiddag 08–12 eller eftermiddag 13–17. Sista leveransdag är 22 december.</p></details><details><summary>När hämtar ni granen?</summary><p>Veckan efter trettondagen. Då tar vi ner pyntet, som ni behåller, och tar med granen till återvinning.</p></details><details><summary>Kan vi avboka?</summary><p>Ja, kostnadsfritt fram till dagen före leverans. Har ni betalat med kort får ni pengarna tillbaka.</p></details></div>
+      <a class="text-link text-link-dark" href="/vanliga-fragor/">Alla frågor och svar</a>
+    </aside>
+  </div>
+  <div class="wrap">
+    <p class="kt-company">Julgransgruppen drivs av RiseRank AB, org.nr 559177-2875, samma företag som står bakom <a href="https://www.julbordsgruppen.se/">Julbordsgruppen</a>. Leverans till företag i alla 26 kommuner i Stockholms län.</p>
   </div>
 </section>
 

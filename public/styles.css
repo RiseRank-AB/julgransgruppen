@@ -1271,3 +1271,60 @@ html.lb-open { overflow: hidden; }
 .split-photo-light .split-photo-body { align-self: center; }
 .section-cream .steps-line li { background: none; border: 0; padding: 0; border-radius: 0; }
 .cmp-btn { gap: 5px; }
+
+/* ---------- Kontaktsidan ---------- */
+.kt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
+.kt h2 { font-size: clamp(28px, 3vw, 36px); margin-bottom: 12px; }
+.kt-lead { margin: 0 0 24px; font-size: 17px; color: var(--ink-3); max-width: 30em; }
+.kt-list { display: grid; gap: 12px; }
+.kt-row { display: grid; grid-template-columns: 44px 1fr 20px; gap: 16px; align-items: center; padding: 18px 20px; border-radius: 16px; background: #FFFFFF; border: 1px solid var(--line-light); color: var(--ink); text-decoration: none; transition: border-color var(--fast) var(--ease), box-shadow 200ms var(--ease); }
+.kt-row:hover { border-color: #C9C9C2; box-shadow: 0 12px 28px -20px rgba(26, 31, 26, 0.3); }
+.kt-ico { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--red-bright); color: #FFFFFF; }
+.kt-ico .ico { width: 19px; height: 19px; }
+.kt-txt { display: grid; gap: 1px; min-width: 0; }
+.kt-txt small { font-size: 13px; color: var(--ink-3); }
+.kt-txt strong { font: 600 19px/1.3 var(--sans); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.kt-txt span { font-size: 14px; color: var(--ink-3); }
+.kt-arrow { color: var(--ink-3); }
+.kt-faq-list { margin-bottom: 20px; }
+.kt-faq-list details { border-bottom: 1px solid var(--line-light); }
+.kt-faq-list summary { font: 500 17px/1.35 var(--sans) !important; padding: 18px 32px 18px 0 !important; }
+.kt-faq-list p { margin: 0 0 18px; color: var(--ink-3); font-size: 15px; }
+.kt-company { margin: 56px 0 0; padding-top: 24px; border-top: 1px solid var(--line-light); font-size: 14px; color: var(--ink-3); }
+.kt-company a { color: var(--ink); text-underline-offset: 3px; }
+@media (max-width: 900px) {
+  .kt-grid { grid-template-columns: 1fr; gap: 48px; }
+}
+@media (max-width: 640px) {
+  .kt-row { padding: 14px 16px; gap: 12px; grid-template-columns: 40px 1fr 16px; }
+  .kt-ico { width: 40px; height: 40px; }
+  .kt-txt strong { font-size: 17px; }
+}
+
+/* Kontaktformuläret */
+.kt-form { display: grid; gap: 18px; padding: 28px; border-radius: 20px; background: #FFFFFF; border: 1px solid var(--line-light); box-shadow: 0 1px 2px rgba(26, 31, 26, 0.04), 0 16px 40px -24px rgba(26, 31, 26, 0.18); }
+.kt-form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.kt-form-foot { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.kt-form-foot .form-status:empty { display: none; }
+.kt-done { display: grid; grid-template-columns: 44px 1fr; gap: 16px; align-items: center; padding: 24px; border-radius: 20px; background: #FFFFFF; border: 1px solid var(--line-light); }
+.kt-done[hidden] { display: none; }
+.kt-done .kt-ico { background: #2F6B47; }
+.kt-done strong { font: 400 22px/1.2 var(--serif); }
+.kt-done p { margin: 4px 0 0; color: var(--ink-3); }
+.kt-faq .kt-list { margin-bottom: 40px; }
+.kt-faq .kt-faq-h { margin-bottom: 4px; }
+@media (max-width: 640px) {
+  .kt-form { padding: 20px; }
+  .kt-form .row { grid-template-columns: 1fr; }
+  .kt-form-foot .btn { width: 100%; }
+}
+/* Kontaktsidan: Ring eller mejla + frågor till vänster, formuläret till höger */
+.kt-grid > .kt-faq { order: -1; }
+/* Kontaktraderna utan rutor: en lista med tunna linjer, som frågorna nedanför */
+.kt-list { gap: 0; border-top: 1px solid var(--line-light); }
+.kt-row { padding: 18px 0; border: 0; border-bottom: 1px solid var(--line-light); border-radius: 0; background: none; box-shadow: none; }
+.kt-row:hover { box-shadow: none; border-color: var(--line-light); }
+.kt-row:hover .kt-txt strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.kt-row:hover .kt-arrow { transform: translateX(2px); }
+.kt-arrow { transition: transform var(--fast) var(--ease); }
+@media (max-width: 640px) { .kt-row { padding: 14px 0; } }

@@ -8,7 +8,7 @@
 //   3. Ingetdera satt: förfrågan loggas bara (lokalt läge).
 // FORFRAGAN_TILL – mottagare av notisen, kommaseparerat (standard: info@julgransgruppen.se)
 
-import nodemailer from 'nodemailer';
+import { getSender, mottagare } from './_mail.js';
 import { internalEmail, customerEmail } from './_email.js';
 
 export const PRODUKTER = { Normal: { pris: 6490, hojd: '2–2,2 meter' }, Stor: { pris: 8990, hojd: '2,7–3 meter' } };
@@ -77,10 +77,7 @@ export async function sendOrderMails(f) {
     ['Adress', `${f.adress}, ${f.postnummer} ${f.ort}`], ['Betalning', f.betalning || 'Faktura'], ['Övrigt', f.meddelande || '–'],
   ].map(([k, v]) => `${k}: ${v}`).join('\n');
 
-  const to = (process.env.FORFRAGAN_TILL || 'info@julgransgruppen.se').split(',').map((s) => s.trim()).filter(Boolean);
-  const gmailUser = process.env.GMAIL_USER;
-  const gmailPass = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
-  const resendKey = process.env.RESEND_API_KEY;
+  const to = mottagare();
 
   const notis = {
     to,
@@ -96,29 +93,8 @@ export async function sendOrderMails(f) {
     html: customerEmail(f),
   };
 
-  let send;
-  if (gmailUser && gmailPass) {
-    const transport = nodemailer.createTransport({
-      host: 'smtp.gmail.com', port: 465, secure: true,
-      auth: { user: gmailUser, pass: gmailPass },
-    });
-    const from = process.env.FORFRAGAN_FRAN || `Julgransgruppen <${gmailUser}>`;
-    send = async (m) => {
-      try { await transport.sendMail({ from, ...m }); return true; }
-      catch (e) { console.error('[forfragan] Gmail', e?.message || e); return false; }
-    };
-  } else if (resendKey) {
-    const from = process.env.FORFRAGAN_FRAN || 'Julgransgruppen <info@julgransgruppen.se>';
-    send = async ({ replyTo, ...m }) => {
-      const res = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from, reply_to: replyTo, ...m }),
-      });
-      if (!res.ok) console.error('[forfragan] Resend', res.status, await res.text());
-      return res.ok;
-    };
-  } else {
+  const send = getSender('forfragan');
+  if (!send) {
     console.log('[forfragan] mejl ej konfigurerat, beställning:\n' + text);
     return true;
   }
