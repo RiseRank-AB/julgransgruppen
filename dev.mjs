@@ -10,7 +10,10 @@ const root = join(fileURLToPath(new URL('.', import.meta.url)), 'dist');
 const port = Number(process.env.PORT) || 3030;
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml', '.txt': 'text/plain' };
 
-await build();
+// Ett bygge i taget: samtidiga sidladdningar delar på samma pågående bygge (annars krockar rm/cp i dist/)
+let pagaende = null;
+const bygg = () => (pagaende ??= build().finally(() => { pagaende = null; }));
+await bygg();
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   if ((url.pathname === '/api/forfragan' || url.pathname === '/api/forfragan/') && req.method === 'POST') {
@@ -51,7 +54,7 @@ http.createServer(async (req, res) => {
   if (!extname(path)) {
     if (!path.endsWith('/')) { res.writeHead(308, { Location: path + '/' + url.search }); return res.end(); }
     path += 'index.html';
-    await build();
+    await bygg().catch((e) => console.error('[bygg]', e.message));
   }
   try {
     const file = await readFile(join(root, path));

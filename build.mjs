@@ -168,6 +168,7 @@ export async function build() {
     // markera aktiv länk i menyn
     html = await rewriteImages(html, root);
     html = html.replace(new RegExp(`(<a[^>]+href="/${slug}"(?![^>]*aria-current))`, 'g'), slug ? '$1 aria-current="page"' : '$1');
+    if (!slug) html = html.replace('<a href="/">Hem</a>', '<a href="/" aria-current="page">Hem</a>');
     const outDir = join(dist, slug);
     await mkdir(outDir, { recursive: true });
     await writeFile(join(outDir, 'index.html'), html);
