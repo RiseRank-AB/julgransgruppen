@@ -65,8 +65,8 @@ const CRUMBS = {
 };
 const KOMMUNER = ['Botkyrka','Danderyd','Ekerö','Haninge','Huddinge','Järfälla','Lidingö','Nacka','Norrtälje','Nykvarn','Nynäshamn','Salem','Sigtuna','Sollentuna','Solna','Stockholm','Sundbyberg','Södertälje','Tyresö','Täby','Upplands-Bro','Upplands Väsby','Vallentuna','Vaxholm','Värmdö','Österåker'];
 const SIZES = [
-  { name: 'Normal', height: '2–2,2 meter', price: 6490, img: 'kontor-julgran' },
-  { name: 'Stor', height: '2,7–3 meter', price: 8990, img: 'pyntad-gran' },
+  { name: 'Normal', height: '2–2,2 meter', price: 6490, img: 'normal-kontor' },
+  { name: 'Stor', height: '2,7–3 meter', price: 8990, img: 'stor-kontor' },
 ];
 const text = (h) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 

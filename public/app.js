@@ -13,8 +13,8 @@
 
   // ---------- Varukorg (sparas i webbläsaren) ----------
   const PRODUKTER = {
-    Normal: { namn: 'Julgran Normal', hojd: '2–2,2 meter', pris: 6490, url: '/julgran/normal/', bild: '/img/kontor-julgran-640.webp' },
-    Stor: { namn: 'Julgran Stor', hojd: '2,7–3 meter', pris: 8990, url: '/julgran/stor/', bild: '/img/pyntad-gran-640.webp' },
+    Normal: { namn: 'Julgran Normal', hojd: '2–2,2 meter', pris: 6490, url: '/julgran/normal/', bild: '/img/normal-kontor-640.webp' },
+    Stor: { namn: 'Julgran Stor', hojd: '2,7–3 meter', pris: 8990, url: '/julgran/stor/', bild: '/img/stor-kontor-640.webp' },
   };
   const KEY = 'jg-cart';
   const kr = (n) => n.toLocaleString('sv-SE') + ' kr';
@@ -93,6 +93,7 @@
     pdMain.src = img.getAttribute('src');
     pdMain.alt = img.alt;
     pdMain.style.objectPosition = img.style.objectPosition || '';
+    pdMain.parentElement.classList.toggle('pd-main-product', /normal-gran/.test(img.getAttribute('src')));
     document.querySelectorAll('.pd-thumb').forEach((x) => { x.classList.toggle('is-active', x === t); x.setAttribute('aria-pressed', String(x === t)); });
   }));
 

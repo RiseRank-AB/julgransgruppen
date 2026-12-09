@@ -871,3 +871,17 @@ main > .section:not(.section-cream):not(.form-section) { background: var(--fores
   .co-sum .cart-line { grid-template-columns: 56px 1fr auto; }
   .co-sum .cart-line-img img { width: 56px; height: 56px; }
 }
+
+/* Produktkort: produktbild av granen först, pyntad miljöbild vid hovring */
+.product-img { position: relative; aspect-ratio: 1 / 1; background: #FFFFFF; border: 1px solid var(--line-light); }
+.product-img .pi-main { position: absolute; inset: 0; width: 100%; height: 100%; padding: 24px 0 16px; object-fit: contain; }
+.product-img .pi-alt { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 320ms var(--ease); }
+.product:hover .product-img .pi-alt, .product:focus-within .product-img .pi-alt { opacity: 1; }
+.product:hover .product-img img { transform: none; }
+.pi-height { position: absolute; top: 14px; left: 14px; z-index: 1; padding: 6px 10px; border-radius: 8px; background: var(--cream-bg); color: var(--ink); font: 500 13px/1 var(--sans); font-variant-numeric: tabular-nums; }
+@media (hover: none) { .product-img .pi-alt { display: none; } }
+.pi-normal .pi-main { padding: 88px 0 20px; }
+.pi-stor .pi-main { padding: 20px 0 12px; }
+/* Produktbild på vit bakgrund i galleriet: visa hela granen */
+.pd-main-product { background: #FFFFFF; border: 1px solid var(--line-light); }
+.pd-main-product img { object-fit: contain; padding: 24px 0 12px; }
