@@ -873,7 +873,7 @@ main > .section:not(.section-cream):not(.form-section) { background: var(--fores
 }
 
 /* Produktkort: produktbild av granen först, pyntad miljöbild vid hovring */
-.product-img { position: relative; aspect-ratio: 1 / 1; background: #FFFFFF; border: 1px solid var(--line-light); }
+.product-img { position: relative; aspect-ratio: 3 / 4; background: #FFFFFF; border: 1px solid var(--line-light); }
 .product-img .pi-main { position: absolute; inset: 0; width: 100%; height: 100%; padding: 24px 0 16px; object-fit: contain; }
 .product-img .pi-alt { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 320ms var(--ease); }
 .product:hover .product-img .pi-alt, .product:focus-within .product-img .pi-alt { opacity: 1; }
