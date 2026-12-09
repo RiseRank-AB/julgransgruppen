@@ -428,7 +428,8 @@
     document.getElementById('sumSub').textContent = kr(sub);
     document.getElementById('sumVat').textContent = (sub * 0.25).toLocaleString('sv-SE', { minimumFractionDigits: sub % 4 ? 2 : 0, maximumFractionDigits: 2 }) + ' kr';
     totalEl.textContent = (sub * 1.25).toLocaleString('sv-SE', { minimumFractionDigits: sub % 4 ? 2 : 0, maximumFractionDigits: 2 }) + ' kr';
-    const tm = document.getElementById('totalMobile'); if (tm) tm.textContent = totalEl.textContent;
+    const tm = document.getElementById('totalMobile'); if (tm) tm.textContent = kr(sub);
+    const ti = document.getElementById('totalMobileInkl'); if (ti) ti.textContent = `${totalEl.textContent} inkl. moms`;
     submit.disabled = cartCount() === 0;
     if (cartCount() > 0) document.getElementById('cart').classList.remove('invalid');
   };
@@ -590,10 +591,10 @@
           <h2>Ordersammanställning</h2>
           <ul class="kv-lines">${rader.map((r) => `<li><img src="${PRODUKTER[r.storlek].bild}" alt=""><div><strong>${PRODUKTER[r.storlek].namn}</strong><span>${PRODUKTER[r.storlek].hojd} · ${r.antal} st</span></div><span>${krD(PRODUKTER[r.storlek].pris * r.antal)}</span></li>`).join('')}</ul>
           <dl class="co-totals">
-            <div><dt>Delsumma <small>exkl. moms</small></dt><dd>${krD(sub)}</dd></div>
             <div><dt>Leverans, pyntning och hämtning</dt><dd class="co-incl">Ingår</dd></div>
-            <div><dt>Moms 25 %</dt><dd>${krD(moms)}</dd></div>
-            <div class="co-total"><dt>${betald ? 'Betalt' : 'Totalt'} <small>inkl. moms</small></dt><dd>${krD(sub + moms)}</dd></div>
+            <div class="co-total"><dt>Totalt <small>exkl. moms</small></dt><dd>${krD(sub)}</dd></div>
+            <div class="co-vat"><dt>Moms 25 %</dt><dd>${krD(moms)}</dd></div>
+            <div class="co-vat"><dt>${betald ? 'Betalt' : 'Att betala'} inkl. moms</dt><dd>${krD(sub + moms)}</dd></div>
           </dl>
           <p class="kv-note">Avboka kostnadsfritt fram till dagen före leverans. Frågor? Ring <a href="tel:+46707950997">+46 70 795 09 97</a> eller svara på bekräftelsemejlet.</p>
         </aside>

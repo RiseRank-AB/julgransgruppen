@@ -1349,3 +1349,10 @@ html.lb-open { overflow: hidden; }
   .hero-actions { justify-content: center; }
   .hero-checks { justify-content: center; }
 }
+
+/* Summering: totalen exkl. moms är huvudsiffran, moms och belopp inkl. moms mindre under */
+.co-totals .co-vat { font-size: 13px; }
+.co-totals .co-vat dt, .co-totals .co-vat dd { color: var(--ink-3); }
+.co-totals .co-total + .co-vat { margin-top: 4px; }
+.co-mobile-total { flex-wrap: wrap; }
+.co-mobile-total em { flex-basis: 100%; text-align: right; font-style: normal; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }

@@ -81,7 +81,7 @@
         </div>
         <div class="co-mobile-end" id="coMobileEnd">
           <h2 class="co-step"><span>3</span>Betalning</h2>
-          <div class="co-mobile-total"><span>Totalt <small>inkl. moms</small></span><strong id="totalMobile">0 kr</strong></div>
+          <div class="co-mobile-total"><span>Totalt <small>exkl. moms</small></span><strong id="totalMobile">0 kr</strong><em id="totalMobileInkl"></em></div>
         </div>
         <input type="text" name="webbplats" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 
@@ -99,11 +99,11 @@
         <p class="cart-empty" id="cartEmpty" hidden>Varukorgen är tom. Lägg till en gran nedan.</p>
         <div class="cart-add" id="cartAdd"></div>
         <dl class="co-totals">
-          <div><dt>Delsumma <small>exkl. moms</small></dt><dd id="sumSub">0 kr</dd></div>
           <div><dt>Leverans och inbärning</dt><dd class="co-incl">Ingår</dd></div>
           <div><dt>Pyntning, nedpyntning och hämtning</dt><dd class="co-incl">Ingår</dd></div>
-          <div><dt>Moms 25 %</dt><dd id="sumVat">0 kr</dd></div>
-          <div class="co-total"><dt>Totalt <small>inkl. moms</small></dt><dd id="total">0 kr</dd></div>
+          <div class="co-total"><dt>Totalt <small>exkl. moms</small></dt><dd id="sumSub">0 kr</dd></div>
+          <div class="co-vat"><dt>Moms 25 %</dt><dd id="sumVat">0 kr</dd></div>
+          <div class="co-vat"><dt>Att betala inkl. moms</dt><dd id="total">0 kr</dd></div>
         </dl>
         <a class="btn btn-primary btn-lg co-next" href="#coStart">Gå till leverans</a>
         <fieldset class="co-pay" id="payField" hidden>
