@@ -39,6 +39,7 @@ async function rewriteImages(html, root) {
     const ctx = html.slice(Math.max(0, m.index - 80), m.index);
     const sizes = /hero-bg|cta-bg/.test(attrs) ? '100vw'
       : /cmp-img/.test(ctx) ? '(max-width: 760px) 25vw, 360px'
+      : /pd-thumb|cart-line/.test(ctx) ? '120px'
       : '(max-width: 760px) 100vw, 50vw';
     const mid = widths.includes(1024) ? 1024 : widths[widths.length - 1];
     let next = /id="summaryImg"/.test(attrs)
@@ -59,12 +60,13 @@ async function rewriteImages(html, root) {
 const ORG_ID = SITE + '/#org';
 const CRUMBS = {
   'storlekar/': 'Storlekar', 'kungsgran/': 'Kungsgran', 'sa-funkar-det/': 'Så funkar det', 'leverans/': 'Leverans',
-  'vanliga-fragor/': 'Frågor och svar', 'kontakt/': 'Kontakt', 'forfragan/': 'Förfråga julgran',
+  'vanliga-fragor/': 'Frågor och svar', 'kontakt/': 'Kontakt', 'varukorg/': 'Varukorg',
+  'julgran/normal/': 'Julgran Normal', 'julgran/stor/': 'Julgran Stor',
 };
 const KOMMUNER = ['Botkyrka','Danderyd','Ekerö','Haninge','Huddinge','Järfälla','Lidingö','Nacka','Norrtälje','Nykvarn','Nynäshamn','Salem','Sigtuna','Sollentuna','Solna','Stockholm','Sundbyberg','Södertälje','Tyresö','Täby','Upplands-Bro','Upplands Väsby','Vallentuna','Vaxholm','Värmdö','Österåker'];
 const SIZES = [
-  { name: 'Normal', height: '2–2,2 meter', price: 6490 },
-  { name: 'Stor', height: '2,7–3 meter', price: 8990 },
+  { name: 'Normal', height: '2–2,2 meter', price: 6490, img: 'kontor-julgran' },
+  { name: 'Stor', height: '2,7–3 meter', price: 8990, img: 'pyntad-gran' },
 ];
 const text = (h) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
@@ -95,12 +97,29 @@ function jsonLd(slug, body) {
       hasOfferCatalog: {
         '@type': 'OfferCatalog', name: 'Storlekar',
         itemListElement: SIZES.map((z) => ({
-          '@type': 'Offer', name: `${z.name}, ${z.height}`, url: `${SITE}/forfragan/?storlek=${z.name.toLowerCase()}`,
+          '@type': 'Offer', name: `${z.name}, ${z.height}`, url: `${SITE}/julgran/${z.name.toLowerCase()}/`,
           priceCurrency: 'SEK', price: z.price, availability: 'https://schema.org/InStock',
           priceSpecification: { '@type': 'UnitPriceSpecification', price: z.price, priceCurrency: 'SEK', valueAddedTaxIncluded: false, referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitText: 'gran' } },
           eligibleCustomerType: 'https://schema.org/Business',
           itemOffered: { '@type': 'Product', name: `Svensk kungsgran ${z.name}, ${z.height}` },
         })),
+      },
+    });
+  }
+  // Produktsidorna: Product med Offer (pris exkl. moms, bara företag)
+  const prod = SIZES.find((z) => slug === `julgran/${z.name.toLowerCase()}/`);
+  if (prod) {
+    graph.push({
+      '@type': 'Product', '@id': `${SITE}/${slug}#produkt`, name: `Julgran ${prod.name}, svensk kungsgran ${prod.height}`,
+      sku: `julgran-${prod.name.toLowerCase()}`, brand: { '@type': 'Brand', name: 'Julgransgruppen' },
+      image: `${SITE}/img/${prod.img}.jpg`,
+      description: `Äkta svensk kungsgran, ${prod.height} hög, levererad, uppsatt och pyntad på kontoret i Stockholms län. Pyntet behåller ni och granen hämtas efter jul.`,
+      offers: {
+        '@type': 'Offer', url: `${SITE}/${slug}`, priceCurrency: 'SEK', price: prod.price,
+        availability: 'https://schema.org/InStock', seller: { '@id': ORG_ID },
+        priceSpecification: { '@type': 'UnitPriceSpecification', price: prod.price, priceCurrency: 'SEK', valueAddedTaxIncluded: false },
+        eligibleCustomerType: 'https://schema.org/Business',
+        areaServed: { '@type': 'AdministrativeArea', name: 'Stockholms län' },
       },
     });
   }
@@ -133,8 +152,9 @@ export async function build() {
     const m = src.match(/^<!--@meta\s*(\{[\s\S]*?\})\s*-->/);
     const meta = JSON.parse(m[1]);
     const body = src.slice(m[0].length).replace(/<!--@(\w+)-->/g, (_, k) => partials[k] ?? '');
-    const bodyOut = f === 'forfragan.html' ? body.replace('<h2 class="form-title">Förfråga julgran</h2>', '<h1 class="form-title">Förfråga julgran till kontoret</h1>') : body;
-    const slug = f === 'index.html' ? '' : f.replace('.html', '') + '/';
+    const bodyOut = f === 'varukorg.html' ? body.replace('<h2 class="form-title">Varukorg</h2>', '<h1 class="form-title">Varukorg</h1>') : body;
+    // Sökväg: meta.slug (t.ex. "julgran/normal/") eller filnamnet
+    const slug = meta.slug ?? (f === 'index.html' ? '' : f.replace('.html', '') + '/');
     let html = layout
       .replace('{{body}}', bodyOut)
       .replace(/<!--@(\w+)-->/g, (_, k) => partials[k] ?? '')
@@ -143,6 +163,7 @@ export async function build() {
       .replaceAll('{{description}}', meta.description)
       .replaceAll('{{canonical}}', SITE + '/' + slug)
       .replaceAll('{{bodyclass}}', meta.bodyclass || '')
+      .replace('{{robots}}', meta.noindex ? '<meta name="robots" content="noindex, follow">' : '')
       .replace('{{jsonld}}', jsonLd(slug, bodyOut));
     // markera aktiv länk i menyn
     html = await rewriteImages(html, root);
@@ -150,11 +171,11 @@ export async function build() {
     const outDir = join(dist, slug);
     await mkdir(outDir, { recursive: true });
     await writeFile(join(outDir, 'index.html'), html);
-    urls.push(SITE + '/' + slug);
+    if (!meta.noindex) urls.push(SITE + '/' + slug);
   }
   const today = new Date().toISOString().slice(0, 10);
   // Startsidan först, sedan i menyordning
-  const ORDER = ['', 'storlekar/', 'kungsgran/', 'sa-funkar-det/', 'leverans/', 'vanliga-fragor/', 'kontakt/', 'forfragan/'];
+  const ORDER = ['', 'julgran/normal/', 'julgran/stor/', 'storlekar/', 'kungsgran/', 'sa-funkar-det/', 'leverans/', 'vanliga-fragor/', 'kontakt/'];
   urls.sort((a, b) => ORDER.indexOf(a.slice(SITE.length + 1)) - ORDER.indexOf(b.slice(SITE.length + 1)));
   await writeFile(join(dist, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);

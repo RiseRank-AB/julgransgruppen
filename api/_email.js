@@ -113,10 +113,10 @@ const datumText = (iso) => {
   return isNaN(d) ? esc(iso) : d.toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Stockholm' });
 };
 
-/** Notis till Julgransgruppen när en förfrågan kommer in. */
+/** Notis till Julgransgruppen när en beställning kommer in. */
 export function internalEmail(f) {
   const rows = [
-    ['Storlek', esc(f.storlek)],
+    ['Granar', esc(f.storlek)],
     ['Antal', esc(f.antal)],
     ['Leveransdag', `${datumText(f.datum)}<br><span style="font-weight:400;color:${C.muted};">${esc(f.tid)}</span>`],
     ['Företag', esc(f.foretag || '–')],
@@ -127,10 +127,10 @@ export function internalEmail(f) {
   ];
   if (f.meddelande) rows.push(['Övrigt', esc(f.meddelande).replace(/\n/g, '<br>')]);
   return render({
-    preheader: `${f.foretag || f.namn}: ${f.antal} st ${f.storlek.split(' ')[0]}, ${datumText(f.datum)}`,
+    preheader: `${f.foretag || f.namn}: ${f.kort || f.antal + ' st'}, ${datumText(f.datum)}`,
     blocks: [
-      heading({ eyebrow: 'Ny förfrågan', title: esc(f.foretag || f.namn), intro: `${esc(f.namn)} vill ha ${f.antal} ${f.antal > 1 ? 'granar' : 'gran'} i storlek ${esc(f.storlek.split(' ')[0])}. Svara på mejlet för att nå kunden direkt.` }),
-      details(rows, 'Förfrågan'),
+      heading({ eyebrow: 'Ny beställning', title: esc(f.foretag || f.namn), intro: `${esc(f.namn)} har beställt ${esc(f.storlek)}. Svara på mejlet för att nå kunden direkt.` }),
+      details(rows, 'Beställning'),
       total('Ordervärde', kr(f.pris), 'exkl. moms'),
     ],
     replyLine: 'Svara direkt på detta mejl så går svaret till kunden.',
@@ -141,19 +141,19 @@ export function internalEmail(f) {
 export function customerEmail(f) {
   const fornamn = esc(String(f.namn).split(' ')[0]);
   return render({
-    preheader: `Vi har tagit emot er förfrågan om julgran till ${datumText(f.datum)}.`,
+    preheader: `Vi har tagit emot er beställning av julgran till ${datumText(f.datum)}.`,
     blocks: [
       heading({
-        eyebrow: 'Tack för er förfrågan',
-        title: `Hej ${fornamn}, vi har tagit emot er förfrågan`,
-        intro: 'Vi kontaktar er inom kort och går igenom detaljerna. Förfrågan är inte bindande.',
+        eyebrow: 'Tack för er beställning',
+        title: `Hej ${fornamn}, vi har tagit emot er beställning`,
+        intro: 'Vi kontaktar er inom kort, går igenom detaljerna och bekräftar leveransdag och tid. Ni betalar mot faktura.',
       }),
       details([
-        ['Gran', `Äkta svensk kungsgran, ${esc(f.storlek)}`],
+        ['Granar', `Äkta svensk kungsgran: ${esc(f.storlek)}`],
         ['Antal', esc(f.antal)],
         ['Önskad leverans', `${datumText(f.datum)}<br><span style="font-weight:400;color:${C.muted};">${esc(f.tid)}</span>`],
         ['Leveransadress', `${esc(f.adress)}<br>${esc(f.postnummer)} ${esc(f.ort)}`],
-      ], 'Er förfrågan'),
+      ], 'Er beställning'),
       total('Totalt', kr(f.pris), 'exkl. moms · leverans, pyntning och återvinning ingår'),
       steps([
         { title: 'Vi kontaktar er', body: 'Vi hör av oss och går igenom detaljerna med er, och bekräftar leveransdag och tid.' },

@@ -1,46 +1,13 @@
-<section class="section form-section" id="forfragan">
-  <div class="wrap form-wrap">
-    <div class="form-intro">
-      <h2 class="form-title">Förfråga julgran</h2>
-      <p>Fyll i formuläret så bekräftar vi leveransdag och tid. Förfrågan är inte bindande.</p>
-      <div class="summary framed">
-        <img src="/img/pyntad-gran.jpg" alt="Pyntad julgran" id="summaryImg" loading="lazy">
-      </div>
-      <ul class="ticks ticks-dark">
-        <li>Äkta svensk kungsgran</li>
-        <li>Leverans, inbärning, uppsättning och pyntning</li>
-        <li>Nedpyntning och återvinning efter jul</li>
-        <li>Pyntet är ert att behålla</li>
-        <li>Leveranskostnad ingår</li>
-      </ul>
-      <p class="contact-line">Hellre ringa eller mejla? <a href="tel:+46707950997">+46 70 795 09 97</a> · <a href="mailto:info@julgransgruppen.se">info@julgransgruppen.se</a></p>
+<section class="section form-section checkout" id="forfragan">
+  <div class="wrap">
+    <div class="co-head">
+      <h2 class="form-title">Varukorg</h2>
+      <p>Välj leveransdag och fyll i uppgifterna. Vi bekräftar via mejl och ni betalar mot faktura.</p>
     </div>
-
-    <div>
-      <form class="form" id="form" novalidate>
-        <fieldset class="field">
-          <legend>Storlek</legend>
-          <div class="seg">
-            <label class="seg-opt">
-              <input type="radio" name="storlek" value="Normal" checked>
-              <span><strong>Normal</strong><small>2–2,2 m · 6 490 kr</small></span>
-            </label>
-            <label class="seg-opt">
-              <input type="radio" name="storlek" value="Stor">
-              <span><strong>Stor</strong><small>2,7–3 m · 8 990 kr</small></span>
-            </label>
-          </div>
-        </fieldset>
-
-        <div class="field field-narrow">
-          <label for="antal">Antal granar</label>
-          <div class="stepper">
-            <button type="button" data-step="-1" aria-label="Färre">−</button>
-            <input id="antal" name="antal" type="number" min="1" max="50" value="1" inputmode="numeric" required>
-            <button type="button" data-step="1" aria-label="Fler">+</button>
-          </div>
-        </div>
-
+    <div class="co-grid">
+      <div class="co-main">
+        <form class="form" id="form" novalidate>
+        <h2 class="co-step"><span>1</span>Leverans</h2>
         <fieldset class="field">
           <legend>Leveransdag</legend>
           <div class="cal" id="cal">
@@ -70,6 +37,7 @@
           </div>
         </fieldset>
 
+        <h2 class="co-step"><span>2</span>Era uppgifter</h2>
         <div class="row">
           <div class="field">
             <label for="namn">Namn</label>
@@ -110,23 +78,35 @@
         </div>
         <input type="text" name="webbplats" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-        <div class="total" aria-live="polite">
-          <span>Totalt</span>
-          <strong id="total">6 490 kr</strong>
-          <small>exkl. moms · leverans, pyntning och återvinning ingår</small>
-        </div>
-
-        <div class="form-foot">
-          <button class="btn btn-dark btn-lg" type="submit" id="submit">Skicka förfrågan</button>
-          <p class="form-status" id="status" role="status" aria-live="polite"></p>
-        </div>
-      </form>
-
+        </form>
       <div class="form-done" id="done" hidden>
         <svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-        <p class="form-done-title">Tack, vi har tagit emot er förfrågan</p>
+        <p class="form-done-title">Tack, vi har tagit emot er beställning</p>
         <p>Vi bekräftar leveransdag och tid till <span id="doneEmail"></span>.</p>
       </div>
+      </div>
+
+      <aside class="co-sum" id="cart" aria-label="Er beställning">
+        <h2 class="co-sum-title">Er beställning</h2>
+        <ul class="cart-lines" id="cartLines" aria-live="polite"></ul>
+        <p class="cart-empty" id="cartEmpty" hidden>Varukorgen är tom. Lägg till en gran nedan.</p>
+        <div class="cart-add" id="cartAdd"></div>
+        <dl class="co-totals">
+          <div><dt>Delsumma <small>exkl. moms</small></dt><dd id="sumSub">0 kr</dd></div>
+          <div><dt>Leverans och inbärning</dt><dd class="co-incl">Ingår</dd></div>
+          <div><dt>Pyntning, nedpyntning och hämtning</dt><dd class="co-incl">Ingår</dd></div>
+          <div><dt>Moms 25 %</dt><dd id="sumVat">0 kr</dd></div>
+          <div class="co-total"><dt>Totalt <small>inkl. moms</small></dt><dd id="total">0 kr</dd></div>
+        </dl>
+        <button class="btn btn-primary btn-lg co-submit" type="submit" form="form" id="submit">Skicka beställning</button>
+        <p class="form-status" id="status" role="status" aria-live="polite"></p>
+        <ul class="co-trust">
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Betalning mot faktura</li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Pyntet är ert att behålla</li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Vi bekräftar leveransen via mejl</li>
+        </ul>
+        <p class="co-help">Frågor? Ring <a href="tel:+46707950997">+46 70 795 09 97</a> eller mejla <a href="mailto:info@julgransgruppen.se">info@julgransgruppen.se</a></p>
+      </aside>
     </div>
   </div>
 </section>

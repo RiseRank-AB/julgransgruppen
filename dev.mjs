@@ -27,6 +27,7 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
     return res.end(url.pathname.endsWith('intern') ? ie(ex) : ce(ex));
   }
+  if (url.pathname === '/forfragan' || url.pathname === '/forfragan/') { res.writeHead(308, { Location: '/varukorg/' + url.search }); return res.end(); }
   let path = normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, '');
   if (!extname(path)) {
     if (!path.endsWith('/')) { res.writeHead(308, { Location: path + '/' + url.search }); return res.end(); }

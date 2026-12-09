@@ -11,11 +11,28 @@
 import nodemailer from 'nodemailer';
 import { internalEmail, customerEmail } from './_email.js';
 
+const PRODUKTER = { Normal: { pris: 6490, hojd: '2–2,2 meter' }, Stor: { pris: 8990, hojd: '2,7–3 meter' } };
+
+// Varukorgens rader: [{ storlek, antal }]. Äldre inskick med bara storlek + antal blir en rad.
+function rader(body) {
+  const in_ = Array.isArray(body?.rader) ? body.rader : [{ storlek: body?.storlek, antal: body?.antal }];
+  const sum = {};
+  for (const r of in_.slice(0, 5)) {
+    const k = String(r?.storlek) === 'Stor' ? 'Stor' : 'Normal';
+    const n = Math.max(0, Math.min(50, parseInt(r?.antal, 10) || 0));
+    sum[k] = Math.min(50, (sum[k] || 0) + n);
+  }
+  return Object.entries(sum).filter(([, n]) => n > 0).map(([k, n]) => ({ storlek: k, antal: n, pris: PRODUKTER[k].pris * n }));
+}
+
 function clean(body) {
   const pick = (k, max = 200) => String(body?.[k] ?? '').trim().slice(0, max);
+  const r = rader(body);
   return {
-    storlek: pick('storlek') === 'Stor' ? 'Stor (2,7–3 meter hög)' : 'Normal (2–2,2 meter hög)',
-    antal: Math.max(1, Math.min(50, parseInt(pick('antal'), 10) || 1)),
+    rader: r,
+    storlek: r.map((x) => `${x.antal} × ${x.storlek} (${PRODUKTER[x.storlek].hojd})`).join(', '),
+    kort: r.map((x) => `${x.antal} st ${x.storlek}`).join(' + '),
+    antal: r.reduce((a, x) => a + x.antal, 0),
     leverans: `${pick('datum', 10) || 'ej vald'}, ${pick('tid', 40) || 'tid ej vald'}`,
     datum: pick('datum', 10),
     tid: pick('tid', 40),
@@ -44,13 +61,13 @@ export async function handle(body) {
   if (dag < 1 || dag > 5 || datum <= idag || datum > sista || !tidOk) {
     return { status: 400, json: { ok: false, error: 'Ogiltig leveransdag eller tid' } };
   }
-  if (!f.namn || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.epost) || !f.telefon || !f.adress) {
+  if (!f.rader.length || !f.namn || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.epost) || !f.telefon || !f.adress) {
     return { status: 400, json: { ok: false, error: 'Ofullständig förfrågan' } };
   }
 
-  f.pris = (f.storlek.startsWith('Stor') ? 8990 : 6490) * f.antal;
+  f.pris = f.rader.reduce((a, x) => a + x.pris, 0);
   const text = [
-    ['Storlek', f.storlek], ['Antal', f.antal], ['Pris', `${f.pris.toLocaleString('sv-SE')} kr exkl. moms`], ['Leverans', f.leverans],
+    ['Granar', f.storlek], ['Antal', f.antal], ['Pris', `${f.pris.toLocaleString('sv-SE')} kr exkl. moms`], ['Leverans', f.leverans],
     ['Företag', f.foretag || '–'], ['Namn', f.namn], ['E-post', f.epost], ['Telefon', f.telefon],
     ['Adress', `${f.adress}, ${f.postnummer} ${f.ort}`], ['Övrigt', f.meddelande || '–'],
   ].map(([k, v]) => `${k}: ${v}`).join('\n');
@@ -63,14 +80,14 @@ export async function handle(body) {
   const notis = {
     to,
     replyTo: f.epost,
-    subject: `Ny förfrågan: ${f.foretag || f.namn} – ${f.antal} st ${f.storlek.split(' ')[0]}`,
+    subject: `Ny beställning: ${f.foretag || f.namn} – ${f.kort}`,
     text,
     html: internalEmail(f),
   };
   const bekraftelse = {
     to: [f.epost],
     replyTo: to[0],
-    subject: 'Tack för er förfrågan – Julgransgruppen',
+    subject: 'Tack för er beställning – Julgransgruppen',
     html: customerEmail(f),
   };
 
