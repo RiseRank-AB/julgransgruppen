@@ -326,8 +326,12 @@
   const payMode = () => (payField && !payField.hidden && form.querySelector('input[name="betalning"]:checked')?.value) || 'faktura';
   const submitLabel = () => (payMode() === 'kort' ? 'Gå till betalning' : 'Skicka beställning');
   const syncPay = () => { submit.textContent = submitLabel(); };
+  // I testläge visas kortvalet bara för den som öppnat kassan med ?stripetest=1 (sparas i webbläsaren)
+  if (new URLSearchParams(location.search).get('stripetest') === '1') localStorage.setItem('jg-stripetest', '1');
+  if (new URLSearchParams(location.search).get('stripetest') === '0') localStorage.removeItem('jg-stripetest');
   fetch('/api/betala/').then((r) => r.json()).then((d) => {
     if (!d.enabled || !payField) return;
+    if (d.test && localStorage.getItem('jg-stripetest') !== '1') return;
     payField.hidden = false;
     document.getElementById('coIntro').textContent = 'Välj leveransdag och fyll i uppgifterna. Betala med kort direkt eller mot faktura.';
     syncPay();

@@ -50,7 +50,7 @@ export async function handle(body, origin = SITE) {
 }
 
 export default async function handler(req, res) {
-  if (req.method === 'GET') return res.status(200).json({ enabled: stripeReady() });
+  if (req.method === 'GET') return res.status(200).json({ enabled: stripeReady(), test: String(process.env.STRIPE_SECRET_KEY || '').startsWith('sk_test') });
   if (req.method !== 'POST') return res.status(405).json({ ok: false });
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body;
   try {

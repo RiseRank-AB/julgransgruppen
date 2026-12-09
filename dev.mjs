@@ -24,7 +24,7 @@ http.createServer(async (req, res) => {
   if (url.pathname === '/api/betala' || url.pathname === '/api/betala/') {
     const m = await import('./api/betala.js');
     const { stripeReady } = await import('./api/_stripe.js');
-    if (req.method === 'GET') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ enabled: stripeReady() })); }
+    if (req.method === 'GET') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ enabled: stripeReady(), test: String(process.env.STRIPE_SECRET_KEY || '').startsWith('sk_test') })); }
     let raw = ''; for await (const c of req) raw += c;
     const out = await m.handle(JSON.parse(raw || '{}'), `http://localhost:${port}`).catch((e) => ({ status: 502, json: { ok: false, error: e.message } }));
     res.writeHead(out.status, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify(out.json));
