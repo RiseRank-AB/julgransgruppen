@@ -20,6 +20,20 @@ http.createServer(async (req, res) => {
     res.writeHead(out.status, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify(out.json));
   }
+  // Kortbetalning (Stripe) lokalt: kräver STRIPE_SECRET_KEY (testnyckel) i miljön
+  if (url.pathname === '/api/betala' || url.pathname === '/api/betala/') {
+    const m = await import('./api/betala.js');
+    const { stripeReady } = await import('./api/_stripe.js');
+    if (req.method === 'GET') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ enabled: stripeReady() })); }
+    let raw = ''; for await (const c of req) raw += c;
+    const out = await m.handle(JSON.parse(raw || '{}'), `http://localhost:${port}`).catch((e) => ({ status: 502, json: { ok: false, error: e.message } }));
+    res.writeHead(out.status, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify(out.json));
+  }
+  if (url.pathname === '/api/betala-klar' || url.pathname === '/api/betala-klar/') {
+    const m = await import('./api/betala-klar.js');
+    const out = await m.handle(Object.fromEntries(url.searchParams)).catch(() => ({ status: 502, json: { ok: false } }));
+    res.writeHead(out.status, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify(out.json));
+  }
   // Förhandsvisning av mejlen: /mejl/intern och /mejl/kund
   if (url.pathname === '/mejl/intern' || url.pathname === '/mejl/kund') {
     const ex = { storlek: 'Normal (2–2,2 meter hög)', antal: 2, datum: '2026-12-15', tid: 'Förmiddag 08–12', namn: 'Anna Lindqvist', foretag: 'Exempelbolaget AB', epost: 'anna@exempelbolaget.se', telefon: '070-123 45 67', adress: 'Kungsgatan 12', postnummer: '111 43', ort: 'Stockholm', meddelande: 'Portkod 1234. Granen ska stå i receptionen på plan 3.', pris: 12980 };

@@ -11,10 +11,10 @@
 import nodemailer from 'nodemailer';
 import { internalEmail, customerEmail } from './_email.js';
 
-const PRODUKTER = { Normal: { pris: 6490, hojd: '2–2,2 meter' }, Stor: { pris: 8990, hojd: '2,7–3 meter' } };
+export const PRODUKTER = { Normal: { pris: 6490, hojd: '2–2,2 meter' }, Stor: { pris: 8990, hojd: '2,7–3 meter' } };
 
 // Varukorgens rader: [{ storlek, antal }]. Äldre inskick med bara storlek + antal blir en rad.
-function rader(body) {
+export function rader(body) {
   const in_ = Array.isArray(body?.rader) ? body.rader : [{ storlek: body?.storlek, antal: body?.antal }];
   const sum = {};
   for (const r of in_.slice(0, 5)) {
@@ -25,7 +25,7 @@ function rader(body) {
   return Object.entries(sum).filter(([, n]) => n > 0).map(([k, n]) => ({ storlek: k, antal: n, pris: PRODUKTER[k].pris * n }));
 }
 
-function clean(body) {
+export function clean(body) {
   const pick = (k, max = 200) => String(body?.[k] ?? '').trim().slice(0, max);
   const r = rader(body);
   return {
@@ -47,8 +47,8 @@ function clean(body) {
   };
 }
 
-export async function handle(body) {
-  if (body?.webbplats) return { status: 200, json: { ok: true } }; // honungsfälla
+// Kontrollerar och städar en beställning. Ger { f } eller { error }.
+export function prepare(body) {
   const f = clean(body);
   // Leveransdag: vardag, tidigast i morgon (svensk tid). Samma dag spärras alltid.
   const datum = String(body?.datum ?? '');
@@ -59,17 +59,22 @@ export async function handle(body) {
   const ar = Number(idag.slice(0, 4));
   const sista = idag > `${ar}-12-22` ? `${ar + 1}-12-22` : `${ar}-12-22`;
   if (dag < 1 || dag > 5 || datum <= idag || datum > sista || !tidOk) {
-    return { status: 400, json: { ok: false, error: 'Ogiltig leveransdag eller tid' } };
+    return { error: 'Ogiltig leveransdag eller tid' };
   }
   if (!f.rader.length || !f.namn || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.epost) || !f.telefon || !f.adress) {
-    return { status: 400, json: { ok: false, error: 'Ofullständig förfrågan' } };
+    return { error: 'Ofullständig beställning' };
   }
-
   f.pris = f.rader.reduce((a, x) => a + x.pris, 0);
+  f.betalning = 'Faktura';
+  return { f };
+}
+
+// Skickar notis till oss och bekräftelse till kunden. Ger true om notisen gick iväg.
+export async function sendOrderMails(f) {
   const text = [
     ['Granar', f.storlek], ['Antal', f.antal], ['Pris', `${f.pris.toLocaleString('sv-SE')} kr exkl. moms`], ['Leverans', f.leverans],
     ['Företag', f.foretag || '–'], ['Namn', f.namn], ['E-post', f.epost], ['Telefon', f.telefon],
-    ['Adress', `${f.adress}, ${f.postnummer} ${f.ort}`], ['Övrigt', f.meddelande || '–'],
+    ['Adress', `${f.adress}, ${f.postnummer} ${f.ort}`], ['Betalning', f.betalning || 'Faktura'], ['Övrigt', f.meddelande || '–'],
   ].map(([k, v]) => `${k}: ${v}`).join('\n');
 
   const to = (process.env.FORFRAGAN_TILL || 'info@julgransgruppen.se').split(',').map((s) => s.trim()).filter(Boolean);
@@ -80,7 +85,7 @@ export async function handle(body) {
   const notis = {
     to,
     replyTo: f.epost,
-    subject: `Ny beställning: ${f.foretag || f.namn} – ${f.kort}`,
+    subject: `${f.betalning === 'Kort, betald' ? 'Ny betald beställning' : 'Ny beställning'}: ${f.foretag || f.namn} – ${f.kort}`,
     text,
     html: internalEmail(f),
   };
@@ -114,16 +119,22 @@ export async function handle(body) {
       return res.ok;
     };
   } else {
-    console.log('[forfragan] mejl ej konfigurerat, förfrågan:\n' + text);
-    return { status: 200, json: { ok: true, mail: 'skipped' } };
+    console.log('[forfragan] mejl ej konfigurerat, beställning:\n' + text);
+    return true;
   }
 
   // 1. Notis till oss – svar går direkt till kunden
-  if (!(await send(notis))) return { status: 502, json: { ok: false } };
-  // 2. Bekräftelse till kunden – ett fel här ska inte stoppa förfrågan
+  if (!(await send(notis))) return false;
+  // 2. Bekräftelse till kunden – ett fel här ska inte stoppa beställningen
   await send(bekraftelse);
+  return true;
+}
 
-  return { status: 200, json: { ok: true } };
+export async function handle(body) {
+  if (body?.webbplats) return { status: 200, json: { ok: true } }; // honungsfälla
+  const { f, error } = prepare(body);
+  if (error) return { status: 400, json: { ok: false, error } };
+  return (await sendOrderMails(f)) ? { status: 200, json: { ok: true } } : { status: 502, json: { ok: false } };
 }
 
 export default async function handler(req, res) {

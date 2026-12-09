@@ -124,6 +124,7 @@ export function internalEmail(f) {
     ['E-post', `<a href="mailto:${esc(f.epost)}" style="color:${C.forestSoft};">${esc(f.epost)}</a>`],
     ['Telefon', `<a href="tel:${esc(f.telefon.replace(/[^\d+]/g, ''))}" style="color:${C.forestSoft};">${esc(f.telefon)}</a>`],
     ['Adress', `${esc(f.adress)}<br>${esc(f.postnummer)} ${esc(f.ort)}`],
+    ['Betalning', esc(f.betalning || 'Faktura')],
   ];
   if (f.meddelande) rows.push(['Övrigt', esc(f.meddelande).replace(/\n/g, '<br>')]);
   return render({
@@ -146,13 +147,16 @@ export function customerEmail(f) {
       heading({
         eyebrow: 'Tack för er beställning',
         title: `Hej ${fornamn}, vi har tagit emot er beställning`,
-        intro: 'Vi kontaktar er inom kort, går igenom detaljerna och bekräftar leveransdag och tid. Ni betalar mot faktura.',
+        intro: f.betalning === 'Kort, betald'
+          ? 'Betalningen är klar. Vi kontaktar er inom kort och bekräftar leveransdag och tid. Kvittot kommer i ett separat mejl från Stripe.'
+          : 'Vi kontaktar er inom kort, går igenom detaljerna och bekräftar leveransdag och tid. Ni betalar mot faktura.',
       }),
       details([
         ['Granar', `Äkta svensk kungsgran: ${esc(f.storlek)}`],
         ['Antal', esc(f.antal)],
         ['Önskad leverans', `${datumText(f.datum)}<br><span style="font-weight:400;color:${C.muted};">${esc(f.tid)}</span>`],
         ['Leveransadress', `${esc(f.adress)}<br>${esc(f.postnummer)} ${esc(f.ort)}`],
+        ['Betalning', esc(f.betalning || 'Faktura')],
       ], 'Er beställning'),
       total('Totalt', kr(f.pris), 'exkl. moms · leverans, pyntning och återvinning ingår'),
       steps([

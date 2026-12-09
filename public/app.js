@@ -321,6 +321,54 @@
   listeners.push(renderCart);
   renderCart();
 
+  // Kortbetalning via Stripe: visas bara när den är aktiverad på servern
+  const payField = document.getElementById('payField');
+  const payMode = () => (payField && !payField.hidden && form.querySelector('input[name="betalning"]:checked')?.value) || 'faktura';
+  const submitLabel = () => (payMode() === 'kort' ? 'Gå till betalning' : 'Skicka beställning');
+  const syncPay = () => { submit.textContent = submitLabel(); };
+  fetch('/api/betala/').then((r) => r.json()).then((d) => {
+    if (!d.enabled || !payField) return;
+    payField.hidden = false;
+    document.getElementById('coIntro').textContent = 'Välj leveransdag och fyll i uppgifterna. Betala med kort direkt eller mot faktura.';
+    syncPay();
+  }).catch(() => {});
+  payField?.addEventListener('change', syncPay);
+
+  // Tillbaka från Stripe
+  const qs = new URLSearchParams(location.search);
+  const visaKlar = (epost, betald) => {
+    document.getElementById('cart').hidden = true;
+    form.hidden = true;
+    const done = document.getElementById('done');
+    done.querySelector('.form-done-title').textContent = betald ? 'Tack, betalningen är klar' : 'Tack, vi har tagit emot er beställning';
+    document.getElementById('doneEmail').textContent = epost;
+    done.hidden = false;
+  };
+  if (qs.get('betald')) {
+    const id = qs.get('betald');
+    fetch('/api/betala-klar/?id=' + encodeURIComponent(id)).then((r) => r.json()).then((d) => {
+      if (!d.ok || !d.paid) { status.textContent = 'Vi kunde inte bekräfta betalningen. Ring oss på +46 70 795 09 97 så hjälper vi er.'; status.classList.add('error'); return; }
+      cart = { Normal: 0, Stor: 0 }; saveCart();
+      visaKlar(d.epost, true);
+      // Spårning en gång per betalning (exkl. moms, samma som fakturaflödet)
+      if (!sessionStorage.getItem('jg-spar-' + id)) {
+        sessionStorage.setItem('jg-spar-' + id, '1');
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ ecommerce: null });
+        window.dataLayer.push({
+          event: 'generate_lead', value: d.pris, currency: 'SEK', lead_betalning: 'kort',
+          lead_storlek: d.rader.map((r) => r.storlek).join('+'), lead_antal: d.rader.reduce((a, r) => a + r.antal, 0),
+          lead_leveransdag: d.datum, lead_tid: d.tid, transaction_id: id,
+          ecommerce: { value: d.pris, currency: 'SEK', transaction_id: id, items: d.rader.map((r) => ({ item_id: r.storlek.toLowerCase(), item_name: 'Julgran ' + r.storlek, price: PRODUKTER[r.storlek].pris, quantity: r.antal })) },
+        });
+      }
+      history.replaceState(null, '', '/varukorg/');
+    }).catch(() => {});
+  } else if (qs.get('avbruten')) {
+    status.textContent = 'Betalningen avbröts. Varukorgen finns kvar, försök igen eller välj faktura.';
+    history.replaceState(null, '', '/varukorg/');
+  }
+
   // Kalender: vardagar från och med nästa dag, samma dag spärras alltid
   const datumInput = document.getElementById('datum');
   const calGrid = document.getElementById('calGrid');
@@ -425,6 +473,22 @@
     const data = Object.fromEntries(new FormData(form));
     data.rader = Object.entries(cart).filter(([, n]) => n > 0).map(([storlek, antal]) => ({ storlek, antal }));
     submit.disabled = true;
+    if (payMode() === 'kort') {
+      submit.textContent = 'Öppnar betalningen…';
+      try {
+        const res = await fetch('/api/betala/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        const d = await res.json();
+        if (!res.ok || !d.url) throw new Error(d.error || String(res.status));
+        location.href = d.url;
+        return;
+      } catch (err) {
+        status.textContent = 'Kortbetalningen gick inte att starta. Försök igen eller välj faktura.';
+        status.classList.add('error');
+        submit.disabled = false;
+        syncPay();
+        return;
+      }
+    }
     submit.textContent = 'Skickar…';
     try {
       const res = await fetch('/api/forfragan/', {
@@ -440,6 +504,7 @@
         event: 'generate_lead',
         value: varde,
         currency: 'SEK',
+        lead_betalning: 'faktura',
         lead_storlek: data.rader.map((r) => r.storlek).join('+'),
         lead_antal: antalGranar,
         lead_leveransdag: data.datum,
@@ -464,7 +529,7 @@
       status.classList.add('error');
     } finally {
       submit.disabled = false;
-      submit.textContent = 'Skicka beställning';
+      syncPay();
     }
   });
 })();

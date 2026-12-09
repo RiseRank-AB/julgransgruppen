@@ -2,7 +2,7 @@
   <div class="wrap">
     <div class="co-head">
       <h2 class="form-title">Varukorg</h2>
-      <p>Välj leveransdag och fyll i uppgifterna. Vi bekräftar via mejl och ni betalar mot faktura.</p>
+      <p id="coIntro">Välj leveransdag och fyll i uppgifterna. Vi bekräftar via mejl och ni betalar mot faktura.</p>
     </div>
     <div class="co-grid">
       <div class="co-main">
@@ -98,10 +98,15 @@
           <div><dt>Moms 25 %</dt><dd id="sumVat">0 kr</dd></div>
           <div class="co-total"><dt>Totalt <small>inkl. moms</small></dt><dd id="total">0 kr</dd></div>
         </dl>
+        <fieldset class="co-pay" id="payField" hidden>
+          <legend>Betalning</legend>
+          <label class="co-pay-opt"><input type="radio" name="betalning" value="kort" form="form" checked><span><strong>Kort</strong><small>Betala nu via Stripe</small></span></label>
+          <label class="co-pay-opt"><input type="radio" name="betalning" value="faktura" form="form"><span><strong>Faktura</strong><small>Till företaget</small></span></label>
+        </fieldset>
         <button class="btn btn-primary btn-lg co-submit" type="submit" form="form" id="submit">Skicka beställning</button>
         <p class="form-status" id="status" role="status" aria-live="polite"></p>
         <ul class="co-trust">
-          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Betalning mot faktura</li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Avboka kostnadsfritt fram till dagen före leverans</li>
           <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Pyntet är ert att behålla</li>
           <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Vi bekräftar leveransen via mejl</li>
         </ul>

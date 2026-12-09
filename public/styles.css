@@ -939,3 +939,21 @@ html.lb-open { overflow: hidden; }
 @media (hover: none) { .lb-hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { .lb[open] { animation: none; } .lb-img { transition: none; } }
 .lb:focus { outline: none; }
+
+/* Betalsätt i kassan */
+.co-pay { margin: 20px 0 0; padding: 0; border: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.co-pay[hidden] { display: none; }
+.co-pay legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 500; }
+.co-pay-opt { position: relative; cursor: pointer; }
+.co-pay-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.co-pay-opt span { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--line-light); border-radius: 12px; background: var(--cream-bg); transition: border-color var(--fast) var(--ease), background-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease); }
+.co-pay-opt strong { font-weight: 500; font-size: 15px; }
+.co-pay-opt small { font-size: 13px; color: var(--ink-3); }
+.co-pay-opt:hover span { border-color: #C9C9C2; }
+.co-pay-opt input:checked + span { background: #FFFFFF; border-color: var(--forest-700); box-shadow: inset 0 0 0 1px var(--forest-700); }
+.co-pay-opt input:focus-visible + span { box-shadow: inset 0 0 0 1px var(--forest-700), 0 0 0 3px rgba(38, 64, 47, 0.18); }
+.co-pay + .co-submit { margin-top: 16px; }
+
+/* Sidfoten är mörk: loggan och texten i ljusa toner (menyns mörka logga gäller bara navigeringen) */
+.footer .brand { color: var(--text); }
+.footer-brand p { color: var(--text-2); }
